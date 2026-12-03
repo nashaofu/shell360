@@ -72,6 +72,82 @@ export default function SSHTerminal({
     };
   }, [showVirtualKeyboard, terminal]);
 
+  useEffect(() => {
+    const terminalElement = terminal?.element;
+    const screen = terminalElement?.querySelector<HTMLElement>(".xterm-screen");
+    if (!terminalElement || !screen) {
+      return;
+    }
+
+    let startX = 0;
+    let startY = 0;
+    let lastY = 0;
+    let scrolling = false;
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        scrolling = false;
+        return;
+      }
+
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+      lastY = startY;
+      scrolling = false;
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        scrolling = false;
+        return;
+      }
+
+      const touch = event.touches[0];
+      const deltaX = touch.clientX - startX;
+      const deltaY = touch.clientY - startY;
+      if (!scrolling) {
+        if (Math.abs(deltaY) < 8 || Math.abs(deltaY) <= Math.abs(deltaX)) {
+          return;
+        }
+        scrolling = true;
+      }
+
+      event.preventDefault();
+      const wheelEvent = new WheelEvent("wheel", {
+        bubbles: true,
+        cancelable: true,
+        deltaY: lastY - touch.clientY,
+        deltaMode: WheelEvent.DOM_DELTA_PIXEL,
+        clientX: touch.clientX,
+        clientY: touch.clientY,
+      });
+      screen.dispatchEvent(wheelEvent);
+      lastY = touch.clientY;
+    };
+
+    const onTouchEnd = () => {
+      scrolling = false;
+    };
+
+    terminalElement.addEventListener("touchstart", onTouchStart, {
+      passive: true,
+    });
+    terminalElement.addEventListener("touchmove", onTouchMove, {
+      passive: false,
+    });
+    terminalElement.addEventListener("touchend", onTouchEnd, { passive: true });
+    terminalElement.addEventListener("touchcancel", onTouchEnd, {
+      passive: true,
+    });
+
+    return () => {
+      terminalElement.removeEventListener("touchstart", onTouchStart);
+      terminalElement.removeEventListener("touchmove", onTouchMove);
+      terminalElement.removeEventListener("touchend", onTouchEnd);
+      terminalElement.removeEventListener("touchcancel", onTouchEnd);
+    };
+  }, [terminal]);
+
   return (
     <div className={styles.root} style={style}>
       <div
