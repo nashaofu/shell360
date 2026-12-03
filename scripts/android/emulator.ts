@@ -6,7 +6,10 @@ import { ANDROID_CLI_PATH, WORKSPACE_DIR } from "./constants.ts";
 const EMULATOR_BOOT_ATTEMPTS = 180;
 const EMULATOR_POLL_INTERVAL = 1_000;
 
-function android(args: string[], options?: Partial<Options>): ResultPromise {
+export function android(
+  args: string[],
+  options?: Partial<Options>,
+): ResultPromise {
   return execa(ANDROID_CLI_PATH, args, {
     cwd: WORKSPACE_DIR,
     windowsHide: true,
