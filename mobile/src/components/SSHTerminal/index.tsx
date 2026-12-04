@@ -52,12 +52,22 @@ export default function SSHTerminal({
 
   const onVirtualKeyboardInput = useCallback(
     (data: string) => {
-      terminal?.scrollToBottom();
       terminal?.input(data, true);
       terminal?.focus();
     },
     [terminal],
   );
+
+  useEffect(() => {
+    const textarea = terminal?.textarea;
+    if (!terminal || !textarea) {
+      return;
+    }
+
+    const onFocus = () => terminal.scrollToBottom();
+    textarea.addEventListener("focus", onFocus);
+    return () => textarea.removeEventListener("focus", onFocus);
+  }, [terminal]);
 
   useEffect(() => {
     const textarea = terminal?.textarea;
@@ -114,7 +124,6 @@ export default function SSHTerminal({
         event.timeStamp - tap.time <= 300;
       cancelTap();
       if (isTap) {
-        terminal.scrollToBottom();
         terminal.focus();
       }
     };
@@ -141,7 +150,6 @@ export default function SSHTerminal({
           [styles.terminalHidden]: hasBlockingState,
         })}
         data-paste="true"
-        onFocus={() => terminal?.scrollToBottom()}
       >
         <XTerminal
           className={styles.xterminal}
