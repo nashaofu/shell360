@@ -52,6 +52,7 @@ export default function SSHTerminal({
 
   const onVirtualKeyboardInput = useCallback(
     (data: string) => {
+      terminal?.scrollToBottom();
       terminal?.input(data, true);
       terminal?.focus();
     },
@@ -73,80 +74,65 @@ export default function SSHTerminal({
   }, [showVirtualKeyboard, terminal]);
 
   useEffect(() => {
-    const terminalElement = terminal?.element;
-    const screen = terminalElement?.querySelector<HTMLElement>(".xterm-screen");
-    if (!terminalElement || !screen) {
+    const screen = terminal?.element?.querySelector(".xterm-screen");
+    if (!screen || !terminal || hasBlockingState || showVirtualKeyboard) {
       return;
     }
 
-    let startX = 0;
-    let startY = 0;
-    let lastY = 0;
-    let scrolling = false;
+    let tap: { id: number; x: number; y: number; time: number } | undefined;
+    const cancelTap = () => {
+      tap = undefined;
+    };
+    const isNearStart = (touch: Touch) =>
+      tap !== undefined &&
+      touch.identifier === tap.id &&
+      Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) <= 8;
 
-    const onTouchStart = (event: TouchEvent) => {
-      if (event.touches.length !== 1) {
-        scrolling = false;
-        return;
+    const onStart = (event: TouchEvent) => {
+      cancelTap();
+      if (event.touches.length === 1 && event.composedPath().includes(screen)) {
+        const touch = event.touches[0];
+        tap = {
+          id: touch.identifier,
+          x: touch.clientX,
+          y: touch.clientY,
+          time: event.timeStamp,
+        };
       }
-
-      startX = event.touches[0].clientX;
-      startY = event.touches[0].clientY;
-      lastY = startY;
-      scrolling = false;
+    };
+    const onMove = (event: TouchEvent) => {
+      if (event.touches.length !== 1 || !isNearStart(event.touches[0])) {
+        cancelTap();
+      }
+    };
+    const onEnd = (event: TouchEvent) => {
+      const isTap =
+        tap &&
+        event.touches.length === 0 &&
+        event.changedTouches.length === 1 &&
+        isNearStart(event.changedTouches[0]) &&
+        event.timeStamp - tap.time <= 300;
+      cancelTap();
+      if (isTap) {
+        terminal.scrollToBottom();
+        terminal.focus();
+      }
     };
 
-    const onTouchMove = (event: TouchEvent) => {
-      if (event.touches.length !== 1) {
-        scrolling = false;
-        return;
-      }
-
-      const touch = event.touches[0];
-      const deltaX = touch.clientX - startX;
-      const deltaY = touch.clientY - startY;
-      if (!scrolling) {
-        if (Math.abs(deltaY) < 8 || Math.abs(deltaY) <= Math.abs(deltaX)) {
-          return;
-        }
-        scrolling = true;
-      }
-
-      event.preventDefault();
-      const wheelEvent = new WheelEvent("wheel", {
-        bubbles: true,
-        cancelable: true,
-        deltaY: lastY - touch.clientY,
-        deltaMode: WheelEvent.DOM_DELTA_PIXEL,
-        clientX: touch.clientX,
-        clientY: touch.clientY,
-      });
-      screen.dispatchEvent(wheelEvent);
-      lastY = touch.clientY;
-    };
-
-    const onTouchEnd = () => {
-      scrolling = false;
-    };
-
-    terminalElement.addEventListener("touchstart", onTouchStart, {
-      passive: true,
-    });
-    terminalElement.addEventListener("touchmove", onTouchMove, {
-      passive: false,
-    });
-    terminalElement.addEventListener("touchend", onTouchEnd, { passive: true });
-    terminalElement.addEventListener("touchcancel", onTouchEnd, {
-      passive: true,
-    });
-
+    // Capture touches before xterm consumes them without blocking its scrolling.
+    const doc = screen.ownerDocument;
+    const options = { capture: true, passive: true };
+    doc.addEventListener("touchstart", onStart, options);
+    doc.addEventListener("touchmove", onMove, options);
+    doc.addEventListener("touchend", onEnd, options);
+    doc.addEventListener("touchcancel", cancelTap, options);
     return () => {
-      terminalElement.removeEventListener("touchstart", onTouchStart);
-      terminalElement.removeEventListener("touchmove", onTouchMove);
-      terminalElement.removeEventListener("touchend", onTouchEnd);
-      terminalElement.removeEventListener("touchcancel", onTouchEnd);
+      doc.removeEventListener("touchstart", onStart, options);
+      doc.removeEventListener("touchmove", onMove, options);
+      doc.removeEventListener("touchend", onEnd, options);
+      doc.removeEventListener("touchcancel", cancelTap, options);
     };
-  }, [terminal]);
+  }, [hasBlockingState, showVirtualKeyboard, terminal]);
 
   return (
     <div className={styles.root} style={style}>
@@ -155,6 +141,7 @@ export default function SSHTerminal({
           [styles.terminalHidden]: hasBlockingState,
         })}
         data-paste="true"
+        onFocus={() => terminal?.scrollToBottom()}
       >
         <XTerminal
           className={styles.xterminal}
