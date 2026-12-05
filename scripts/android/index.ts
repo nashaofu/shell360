@@ -2,12 +2,8 @@ import fs from "node:fs";
 import yargs from "yargs";
 import { getIpv4Address } from "../utils/network.ts";
 import { build, dev } from "./commands/index.ts";
-import {
-  ADB_PATH,
-  ANDROID_CLI_PATH,
-  ANDROID_HOME,
-  GRADLE_PATH,
-} from "./constants.ts";
+import { ADB_PATH, ANDROID_HOME, GRADLE_PATH } from "./constants.ts";
+import { android } from "./emulator.ts";
 
 if (!ANDROID_HOME) {
   console.error("[android] ANDROID_HOME is not set");
@@ -28,7 +24,10 @@ if (!fs.existsSync(GRADLE_PATH)) {
   console.error(`[android] Gradle Wrapper not found: ${GRADLE_PATH}`);
   process.exit(1);
 }
-if (!fs.existsSync(ANDROID_CLI_PATH)) {
+
+try {
+  await android(["--version"]);
+} catch {
   console.warn(
     "[android] Android CLI not found; emulator management requires the android command",
   );

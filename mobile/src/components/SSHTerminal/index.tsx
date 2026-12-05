@@ -60,6 +60,17 @@ export default function SSHTerminal({
 
   useEffect(() => {
     const textarea = terminal?.textarea;
+    if (!terminal || !textarea) {
+      return;
+    }
+
+    const onFocus = () => terminal.scrollToBottom();
+    textarea.addEventListener("focus", onFocus);
+    return () => textarea.removeEventListener("focus", onFocus);
+  }, [terminal]);
+
+  useEffect(() => {
+    const textarea = terminal?.textarea;
     if (!textarea) {
       return;
     }
@@ -71,6 +82,66 @@ export default function SSHTerminal({
       textarea.readOnly = false;
     };
   }, [showVirtualKeyboard, terminal]);
+
+  useEffect(() => {
+    const screen = terminal?.element?.querySelector(".xterm-screen");
+    if (!screen || !terminal || hasBlockingState || showVirtualKeyboard) {
+      return;
+    }
+
+    let tap: { id: number; x: number; y: number; time: number } | undefined;
+    const cancelTap = () => {
+      tap = undefined;
+    };
+    const isNearStart = (touch: Touch) =>
+      tap !== undefined &&
+      touch.identifier === tap.id &&
+      Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) <= 8;
+
+    const onStart = (event: TouchEvent) => {
+      cancelTap();
+      if (event.touches.length === 1 && event.composedPath().includes(screen)) {
+        const touch = event.touches[0];
+        tap = {
+          id: touch.identifier,
+          x: touch.clientX,
+          y: touch.clientY,
+          time: event.timeStamp,
+        };
+      }
+    };
+    const onMove = (event: TouchEvent) => {
+      if (event.touches.length !== 1 || !isNearStart(event.touches[0])) {
+        cancelTap();
+      }
+    };
+    const onEnd = (event: TouchEvent) => {
+      const isTap =
+        tap &&
+        event.touches.length === 0 &&
+        event.changedTouches.length === 1 &&
+        isNearStart(event.changedTouches[0]) &&
+        event.timeStamp - tap.time <= 300;
+      cancelTap();
+      if (isTap) {
+        terminal.focus();
+      }
+    };
+
+    // Capture touches before xterm consumes them without blocking its scrolling.
+    const doc = screen.ownerDocument;
+    const options = { capture: true, passive: true };
+    doc.addEventListener("touchstart", onStart, options);
+    doc.addEventListener("touchmove", onMove, options);
+    doc.addEventListener("touchend", onEnd, options);
+    doc.addEventListener("touchcancel", cancelTap, options);
+    return () => {
+      doc.removeEventListener("touchstart", onStart, options);
+      doc.removeEventListener("touchmove", onMove, options);
+      doc.removeEventListener("touchend", onEnd, options);
+      doc.removeEventListener("touchcancel", cancelTap, options);
+    };
+  }, [hasBlockingState, showVirtualKeyboard, terminal]);
 
   return (
     <div className={styles.root} style={style}>
