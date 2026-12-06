@@ -1,5 +1,6 @@
 pub(crate) mod commands;
 pub(crate) mod error;
+mod known_hosts;
 pub(crate) mod ssh_client;
 pub(crate) mod ssh_manager;
 pub(crate) mod utils;
@@ -16,6 +17,8 @@ pub use error::{SSHError, SSHResult};
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
   Builder::new("ssh")
     .invoke_handler(tauri::generate_handler![
+      known_hosts::known_hosts_import,
+      known_hosts::known_hosts_remove,
       commands::session::session_connect,
       commands::session::session_authenticate,
       commands::session::session_disconnect,

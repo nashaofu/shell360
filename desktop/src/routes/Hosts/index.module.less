@@ -228,18 +228,40 @@
   overflow-y: auto;
 }
 
-.splitButton > :global(button) {
-  position: relative;
+.splitButton {
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-2);
+  background: var(--accent-a3);
 
-  &:first-child {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-  }
+  > :global(button) {
+    height: 28px;
+    border-radius: 0;
+    background: transparent;
 
-  &:last-child {
-    margin-left: -1px;
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
+    &:hover {
+      background: var(--accent-a4);
+    }
+
+    &:first-child {
+      border-radius: var(--radius-2) 0 0 var(--radius-2);
+    }
+
+    &:not(:first-child) {
+      border-left: 1px solid var(--accent-a5);
+    }
+
+    &:last-child {
+      width: 28px;
+      min-width: 28px;
+      padding: 0;
+      border-radius: 0 var(--radius-2) var(--radius-2) 0;
+    }
+
+    &:focus-visible {
+      position: relative;
+      z-index: 1;
+    }
   }
 }
 

@@ -12,6 +12,7 @@ import { LockIcon, VisibilityIcon, VisibilityOffIcon } from "../Icon";
 import styles from "./index.module.less";
 
 type PasswordInputProps = {
+  "aria-label"?: string;
   value?: string;
   name?: string;
   label?: string;
@@ -30,6 +31,7 @@ type PasswordInputProps = {
 
 export const TextFieldPassword = forwardRef(function TextFieldPassword(
   {
+    "aria-label": ariaLabel,
     value,
     name,
     label,
@@ -69,6 +71,7 @@ export const TextFieldPassword = forwardRef(function TextFieldPassword(
       )}
 
       <TextField.Root
+        aria-label={ariaLabel}
         ref={ref}
         type={isVisible ? "text" : "password"}
         name={name}
@@ -87,6 +90,7 @@ export const TextFieldPassword = forwardRef(function TextFieldPassword(
         <TextField.Slot side="right">
           <IconButton
             type="button"
+            disabled={disabled}
             variant="ghost"
             color="gray"
             size="1"

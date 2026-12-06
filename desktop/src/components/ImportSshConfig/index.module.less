@@ -1,0 +1,73 @@
+.dialog {
+  --username-column-width: 8rem;
+  --authentication-column-width: 12rem;
+  --credential-column-width: 12rem;
+  --field-column-gap: calc(2 * var(--space-2));
+}
+
+.defaultsCard:global(.rt-Card) {
+  padding-inline-end: calc(var(--space-2) + 1px);
+}
+
+.defaults {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(var(--credential-column-width) - var(--field-column-gap));
+  grid-template-columns:
+    minmax(0, 1fr)
+    calc(var(--username-column-width) - var(--field-column-gap))
+    calc(var(--authentication-column-width) - var(--field-column-gap));
+  align-items: center;
+  gap: var(--space-3) var(--field-column-gap);
+
+  @media (max-width: 720px) {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fullWidthControl {
+  min-width: 0;
+  width: 100%;
+}
+
+.credentialSummary {
+  display: block;
+  min-width: 0;
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.importStatus {
+  flex: 1 1 auto;
+  margin-inline-end: auto;
+}
+
+.entries {
+  border: 1px solid var(--gray-a5);
+  border-radius: var(--radius-3);
+  overflow: hidden;
+
+  :global(.rt-ScrollAreaViewport) {
+    max-height: 48vh;
+
+    > div {
+      min-width: 56rem;
+      width: 100%;
+    }
+  }
+
+  td {
+    overflow-wrap: anywhere;
+  }
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-panel-solid);
+  white-space: nowrap;
+}

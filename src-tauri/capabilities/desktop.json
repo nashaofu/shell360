@@ -45,6 +45,7 @@
     "store:default",
     "data:default",
     "ssh:default",
+    "ssh:manage-known-hosts",
     "pty:default",
     "machine-uid:default"
   ]

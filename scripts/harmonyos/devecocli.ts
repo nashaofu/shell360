@@ -5,6 +5,18 @@ import {
   HARMONYOS_DIR,
 } from "./constants.ts";
 
+export function parseDevecoListOutput(output: string): unknown {
+  const payload = output
+    .split(/\r?\n/)
+    .filter(
+      (line) =>
+        !/^New (?:cli|docs) version .+ available, run .+$/.test(line.trim()),
+    )
+    .join("\n")
+    .trim();
+  return payload === "[Empty]" ? [] : JSON.parse(payload);
+}
+
 export function devecocli(
   args: string[],
   options?: Partial<Options>,

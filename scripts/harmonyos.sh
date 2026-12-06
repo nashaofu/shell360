@@ -18,7 +18,7 @@ command_line_tools="$(dirname "$(find "$tools_dir" -type f -name sdkmgr -print -
 chmod +x "$command_line_tools/sdkmanager/bin/sdkmgr"
 JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Duser.country=CN" \
   "$command_line_tools/sdkmanager/bin/sdkmgr" install \
-  toolchains:9 OpenHarmony/toolchains:9 --accept-license
+  toolchains:9 OpenHarmony/toolchains:9 OpenHarmony/native:9 --accept-license
 
 hvigorw_path="$(find "$tools_dir" -type f \( -name hvigorw -o -name hvigorw.sh \) -print -quit)"
 deveco_home="$(dirname "$(dirname "$hvigorw_path")")"
@@ -29,9 +29,15 @@ test -x "$sdk_home/default/openharmony/toolchains/hdc"
 
 export DEVECO_HOME="$deveco_home"
 export DEVECO_SDK_HOME="$sdk_home"
+export OHOS_NDK_HOME="$sdk_home/default/openharmony"
+if [[ ! -x "$OHOS_NDK_HOME/native/llvm/bin/clang" || ! -d "$OHOS_NDK_HOME/native/sysroot" ]]; then
+  echo "OpenHarmony Native SDK is incomplete at $OHOS_NDK_HOME/native" >&2
+  exit 1
+fi
 
 if [[ -n "${GITHUB_ENV:-}" ]]; then
   echo "DEVECO_HOME=$DEVECO_HOME" >> "$GITHUB_ENV"
   echo "DEVECO_SDK_HOME=$DEVECO_SDK_HOME" >> "$GITHUB_ENV"
+  echo "OHOS_NDK_HOME=$OHOS_NDK_HOME" >> "$GITHUB_ENV"
 fi
 pnpm run harmonyos:build
