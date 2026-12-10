@@ -6,6 +6,31 @@ import {
   type SSHShellImplementation,
 } from "./backend";
 
+export interface KnownHostsImportEntry {
+  line: number;
+  host: string;
+  hostname: string | null;
+  port: number | null;
+  fingerprint: string | null;
+  status: string;
+}
+
+export function importKnownHosts(
+  source: string,
+  commit: boolean,
+  selection?: string[],
+) {
+  const operation = getBridgeBackend().ssh.importKnownHosts;
+  if (!operation) throw new Error("Known Hosts import is unavailable");
+  return operation(source, commit, selection);
+}
+
+export function removeKnownHost(line: string) {
+  const operation = getBridgeBackend().ssh.removeKnownHost;
+  if (!operation) throw new Error("Known Hosts removal is unavailable");
+  return operation(line);
+}
+
 export type SSHSessionDisconnectReason =
   | { type: "server" }
   | { type: "error"; message: string };

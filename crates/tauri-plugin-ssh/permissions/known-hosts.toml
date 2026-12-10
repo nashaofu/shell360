@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "manage-known-hosts"
+description = "Allows importing and removing known host keys."
+commands.allow = ["known_hosts_import", "known_hosts_remove"]

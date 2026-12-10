@@ -62,7 +62,12 @@ pnpm run android:build    # release APK
 pnpm run ios:dev           # select/boot simulator, start mobile dev server, build and launch
 pnpm run ios:build         # create a Release device archive; signs when iOS signing env vars are set
 pnpm run ios:build-native --platform iphonesimulator --configuration Debug --archs arm64
+
+# HarmonyOS signed release
+pnpm run harmonyos:build
 ```
+
+See the [HarmonyOS platform guide](docs/platforms/harmonyos.md) for SDK paths, Rust tooling, Windows short-path setup, and release signing variables.
 
 Android dev helpers live in `scripts/android/`: `constants.ts` resolves shared paths and environment variables; `adb.ts`, `devices.ts`, and `emulator.ts` handle device discovery and startup; `gradle.ts` runs the wrapper; `commands.ts` coordinates build and development lifecycles; and `index.ts` provides the CLI.
 
@@ -96,6 +101,8 @@ Android dev helpers live in `scripts/android/`: `constants.ts` resolves shared p
 - Backend-neutral contracts and facade classes live in `packages/bridge/src/`; Tauri-specific calls live only in `packages/bridge/src/tauri.ts` and the low-level `tauri-plugin-*` packages.
 - A different backend can implement `BridgeBackend` and be installed with `setBridgeBackend()` without changing `shared`, `desktop`, or `mobile` business code.
 - Backend exposes async functions marked `#[tauri::command]`.
+- Desktop SSH config import reads the selected file through `bridge/core` and expands `Include` in Rust with `ssh2-config`. Relative includes resolve from the user's `~/.ssh`.
+  Import bounds file reads, Include directory scans and wildcard matching, and host rule evaluation. The preview warns when `Match` sections or unrecognized options are skipped.
 - Plugin TS wrappers (in each plugin's `ts/` folder) wrap `invoke` from `@tauri-apps/api/core` using namespaced command IDs like `plugin:ssh|shell_open`, `plugin:ssh|sftp_read_dir`. App code calls these wrappers, **not** `invoke` directly.
 - Long-lived connections (SSH shell, SFTP streams) use `Channel` for streaming.
 - The top-level `android/` project is the native Android host. Do not modify generated `src-tauri/gen/android` while the migration is in progress.

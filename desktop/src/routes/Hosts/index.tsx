@@ -22,6 +22,7 @@ import {
 
 import AddHost from "@/components/AddHost";
 import Empty from "@/components/Empty";
+import ImportSshConfig from "@/components/ImportSshConfig";
 import ListToolbar from "@/components/ListToolbar";
 import PanelTable from "@/components/PanelTable";
 import { useActivateTerminal } from "@/hooks/useActivateTerminal";
@@ -166,7 +167,7 @@ export default function Hosts() {
             <Button
               type="button"
               variant="soft"
-              className={styles.toolbarPrimaryButton}
+              className={styles.toolbarButton}
               onClick={() => setIsOpenAddHost(true)}
             >
               <AddIcon width="11" height="11" />
@@ -181,6 +182,7 @@ export default function Hosts() {
               <TerminalIcon width="11" height="11" />
               Local Shell
             </Button>
+            <ImportSshConfig refresh={refreshHosts} dropdown />
           </Flex>
         </ListToolbar>
         <div className={styles.content}>
@@ -365,6 +367,7 @@ export default function Hosts() {
               >
                 New Host
               </Button>
+              {!hosts.length && <ImportSshConfig refresh={refreshHosts} />}
             </Empty>
           )}
         </div>

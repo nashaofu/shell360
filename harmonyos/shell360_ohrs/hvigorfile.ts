@@ -1,35 +1,44 @@
-import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 import path from "node:path";
+import { type HvigorPlugin, hvigor } from "@ohos/hvigor";
 import { harTasks } from "@ohos/hvigor-ohos-plugin";
 
-const { execSync } = require("node:child_process");
+const crateName = "shell360_ohrs";
+const crateDir = path.resolve(__dirname, "../../crates", crateName);
 
-const CRATE_NAME = "shell360_ohrs";
-const WORKSPACE_DIR = path.resolve(__dirname, "../..");
-const CRATE_DIR = path.join(WORKSPACE_DIR, "crates", CRATE_NAME);
-const STAGING_PACKAGE_DIR = path.join(CRATE_DIR, "package");
-
-execSync(`ohrs build --package "${CRATE_NAME}" --release`, {
-  cwd: CRATE_DIR,
-  encoding: "utf8",
-  windowsHide: true,
-  stdio: "inherit",
-});
-
-execSync(`ohrs artifact --name "${CRATE_NAME}" --package "${CRATE_NAME}"`, {
-  cwd: CRATE_DIR,
-  encoding: "utf8",
-  windowsHide: true,
-  stdio: "inherit",
-});
-
-fs.cpSync(
-  path.join(STAGING_PACKAGE_DIR, "libs"),
-  path.join(__dirname, "libs"),
-  { recursive: true, force: true },
-);
+const nativePlugin: HvigorPlugin = {
+  pluginId: "shell360-ohrs",
+  apply(node) {
+    hvigor.nodesEvaluated(() => {
+      node.registerTask({
+        name: "BuildShell360Ohrs",
+        // An entry-only HAP build also consumes the local HAR's generated files.
+        postDependencies: ["default@PreBuild", "entry:default@PreBuild"],
+        run() {
+          const options = {
+            cwd: crateDir,
+            stdio: "inherit",
+            windowsHide: true,
+          } as const;
+          execFileSync(
+            "ohrs",
+            [
+              "build",
+              "--package",
+              crateName,
+              "--release",
+              "--dist",
+              path.join(__dirname, "libs"),
+            ],
+            options,
+          );
+        },
+      });
+    });
+  },
+};
 
 export default {
   system: harTasks,
-  plugins: [],
+  plugins: [nativePlugin],
 };

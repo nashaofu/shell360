@@ -16,8 +16,8 @@ importers:
         specifier: ^2.6.5
         version: 2.6.5
       '@deveco/deveco-cli':
-        specifier: ^1.3.10
-        version: 1.3.10(debug@4.4.3)
+        specifier: ^1.3.13-alpha
+        version: 1.3.13-alpha(debug@4.4.3)
       '@dotenvx/dotenvx':
         specifier: ^2.38.2
         version: 2.38.2
@@ -603,25 +603,23 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@deveco/deveco-cli-common@1.3.10':
-    resolution: {integrity: sha512-C31oEHFy6+mJXRvYo7GPe1z8vcP51DMpvBkz7oBuMnxDAiu+BOWQqw1iY4pdC5qQHmPLFS7NQ32gmZE8P0Ubpw==}
+  '@deveco/deveco-cli-common@1.3.13-alpha':
+    resolution: {integrity: sha512-oqKcHUQo7AwavW6HwSY/mhpkzgma2L1wiXS5Ukk4DwrYP/mJ2JmIbMuaVfdGg7yXZT4oNfK91fpZRmsQtuBlqg==}
     engines: {node: '>=22'}
     cpu: [x64, arm64]
     os: [darwin, linux, win32]
 
-  '@deveco/deveco-cli-knowledgebase@1.3.10':
-    resolution: {integrity: sha512-p0gnl9p2Py4UJ5n2oozZTdBkoLEBgeAarHr7Iq+UQ6dQC1KveZDr5h0eoRX3VqmGd3o1imxmGgwyJnJLhbjR9A==}
+  '@deveco/deveco-cli-knowledgebase@1.3.13-alpha':
+    resolution: {integrity: sha512-EcbFZWuax7zXN6PEKrfh3o47g7AK+ZUcMLgHNBYnziPUPtlDEkOOZhD8IXYpcUXWe73s0SohHEWTwHfYadn7zw==}
     engines: {node: '>=22'}
 
-  '@deveco/deveco-cli-openharmony-arm64@1.3.10':
-    resolution: {integrity: sha512-SrDatL2Kom8maIVH+sMcGXQdacbApLLOtsC/dOxXoM4v6vKfYj/nNb+tMzNiTuJYJ2bxZuWFmj/qp7XN5WMCIw==}
+  '@deveco/deveco-cli-openharmony-arm64@1.3.13-alpha':
+    resolution: {integrity: sha512-KzrSB06pGzXJ33CrrJoZa8h5mV78snkt5u4pQGh2cbqxNqEmBBs+Bnh50kuD0yZfD7pQvlLzj/Xv7wEENztxEw==}
     engines: {node: '>=18'}
-    cpu: [arm64]
-    os: [openharmony]
     hasBin: true
 
-  '@deveco/deveco-cli@1.3.10':
-    resolution: {integrity: sha512-wgary58rbohNFoIpv4DoudXeC3Goz4OEMW3hAlSNz0oGGz/DqKyozXUyMSxVh0gZsphB17AtxeF/Ab4W3NmcSw==}
+  '@deveco/deveco-cli@1.3.13-alpha':
+    resolution: {integrity: sha512-ASIJWrapRvdqQgQ6nlboNClHxB1Hmm56kj6SIR6LwYshVOn86MKJKCNZJnkgOWNEnfFGDfsOjfvZIfdKK8fEkA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2364,6 +2362,10 @@ packages:
     resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
     engines: {node: '>= 8'}
 
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
+    engines: {node: '>= 8'}
+
   css-select@5.2.2:
     resolution: {integrity: sha512-TizTzUddG/xYLA3NXodFM0fSbNizXjOKhqiQQwvhlspadZokn1KDy0NZFS0wuEubIYAV5/c1/lAr0TaaFXEXzw==}
 
@@ -2726,6 +2728,9 @@ packages:
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
+
+  graceful-fs@4.2.12:
+    resolution: {integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==}
 
   has-property-descriptors@1.0.2:
     resolution: {integrity: sha512-55JNKuIW+vq4Ke1BjOTjM2YctQIvCT7GFzHwmfZPGo5wnrgkid0YQtnAleFSqumZm4az3n2BS+erby5ipJdgrg==}
@@ -3209,10 +3214,6 @@ packages:
     resolution: {integrity: sha512-bkb/RkuWCE64eWu1PCh3Fu2pGc9mKRs+kOE+FU2bGHRYlQa86/D321DSATV54AsCQMKz3/xSt9sRgraZTpqdhQ==}
     engines: {node: '>=10'}
 
-  node-forge@1.4.0:
-    resolution: {integrity: sha512-LarFH0+6VfriEhqMMcLX2F7SwSXeWwnEAJEsYm5QKWchiVYVvJyV9v7UDvUv+w5HO23ZpQTXDv/GxdDdMyOuoQ==}
-    engines: {node: '>= 6.13.0'}
-
   node-forge@1.4.3:
     resolution: {integrity: sha512-P6wzfh6t70avmV8FrVEAd/36sOPJQ+hkaJVX1Laap9J/77m7M0eyozDvc8SwnDf4P7MP94gwbAAo0rg3YVXT+g==}
     engines: {node: '>= 6.13.0'}
@@ -3239,8 +3240,8 @@ packages:
     resolution: {integrity: sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg==}
     engines: {node: '>=0.10.0'}
 
-  object-inspect@1.13.4:
-    resolution: {integrity: sha512-W67iLl4J2EXEGTbfeHCffrjDfitvLANg0UlX3wFUUSTx92KXRFegMHUVgSqE+wvhAbi4WqjGg9czysTV2Epbew==}
+  object-inspect@1.14.0:
+    resolution: {integrity: sha512-IVgHNlp/jwQX271+Xzoq9LZNTWXxZK+cEOrGBOBxXNbn7fapnZ+Ts6TVMgNOuAezwG2wdtnMX97tTPK6VEnuOQ==}
     engines: {node: '>= 0.4'}
 
   object-keys@1.1.1:
@@ -3323,8 +3324,8 @@ packages:
     resolution: {integrity: sha512-teosUBzP9q3GMZDp/QlI/HSJHwnIBiCtDWhM/OxSB2PcR20Z0uFrrsAjKbG3e4WlQTVm5oTfmvgXEp+gk/rZ0w==}
     engines: {node: '>=20'}
 
-  pkce-challenge@5.0.0:
-    resolution: {integrity: sha512-ueGLflrrnvwB3xuo/uGob5pd5FN7l0MsLf0Z87o/UQmRtwjvfylfc9MurIxRAWywCYTgrvpXBcqjV4OfCYGCIQ==}
+  pkce-challenge@5.0.2:
+    resolution: {integrity: sha512-vCc54+qyIfKC5e2UN28AZKElwqjLINgiIV3RKI8pDu93TjaAJoB3QrgMzEBouy8yOKsXVXdAinO1QArJf9x5WA==}
     engines: {node: '>=16.20.0'}
 
   prebuild-install@7.1.3:
@@ -3525,8 +3526,8 @@ packages:
     resolution: {integrity: sha512-9LkiTwjUh6rT555DtE9rTX+BKByPfrMzEAtnlEtdEwr3Nkffwiihqe2bWADg+OQRjt9gl6ICdmB/ZFDCGAtSow==}
     engines: {node: '>= 4'}
 
-  router@2.2.0:
-    resolution: {integrity: sha512-nLTrUKm2UyiL7rlhapu/Zl45FwNgkZGaCpZbIHajDYgwlJCOzLSk+cIPAnsEqV955GjILJnKbdQC1nVPz+gAYQ==}
+  router@2.3.0:
+    resolution: {integrity: sha512-bpowRfGjEPe8t9R6fJIzhwmyCGAXwKvxBUsgJm+bJukwdcWmUXbMo7p22w7aYmQBPQTUMNqMV39YX0kMou3z8w==}
     engines: {node: '>= 18'}
 
   rsbuild-plugin-dts@1.0.6:
@@ -3757,8 +3758,8 @@ packages:
     engines: {node: '>=16.20.0'}
     hasBin: true
 
-  ui-verification-mcp@0.0.18:
-    resolution: {integrity: sha512-QJj8CHslQXvJbOqD1mzbgPdjicgJinoVCBJhE6U7cM9PPeMwchHm0R/nzW/yR5HnvljYg4XQe1zchsQkwIeIEg==}
+  ui-verification-mcp@0.0.21:
+    resolution: {integrity: sha512-93eQkOQ0crBJgNJI5XaLp+G79CmXlIlqYbZBIzUbDfjW3ghzC1/ZCfzFABxC7CqFB4BGTFa+teq0+d7VDWz2Rw==}
     engines: {node: '>=18'}
     hasBin: true
 
@@ -4130,9 +4131,9 @@ snapshots:
   '@biomejs/cli-win32-x64@2.6.5':
     optional: true
 
-  '@deveco/deveco-cli-common@1.3.10(debug@4.4.3)':
+  '@deveco/deveco-cli-common@1.3.13-alpha(debug@4.4.3)':
     dependencies:
-      '@deveco/deveco-cli-knowledgebase': 1.3.10
+      '@deveco/deveco-cli-knowledgebase': 1.3.13-alpha
       '@modelcontextprotocol/sdk': 1.30.0(zod@4.6.2)
       '@xmldom/xmldom': 0.8.15
       adm-zip: 0.6.1
@@ -4144,15 +4145,15 @@ snapshots:
       global-agent: 4.1.3
       json5: 2.2.3
       mp4box: 2.4.1
-      node-forge: 1.4.0
+      node-forge: 1.4.3
       ora: 9.4.1
       p-limit: 5.0.0
       proper-lockfile: 4.1.2
-      regedit: 5.1.4
       semver: 7.8.5
       smol-toml: 1.9.1
       socket.io-client: 4.8.3
-      ui-verification-mcp: 0.0.18
+      ui-verification-mcp: 0.0.21
+      ws: 8.21.3
       xpath: 0.0.35
       zod: 4.6.2
     transitivePeerDependencies:
@@ -4163,7 +4164,7 @@ snapshots:
       - utf-8-validate
     optional: true
 
-  '@deveco/deveco-cli-knowledgebase@1.3.10':
+  '@deveco/deveco-cli-knowledgebase@1.3.13-alpha':
     dependencies:
       '@sqlite.org/sqlite-wasm': 3.54.1-build1
       adm-zip: 0.6.1
@@ -4173,7 +4174,7 @@ snapshots:
       yauzl: 3.4.0
     optional: true
 
-  '@deveco/deveco-cli-openharmony-arm64@1.3.10(debug@4.4.3)':
+  '@deveco/deveco-cli-openharmony-arm64@1.3.13-alpha(debug@4.4.3)':
     dependencies:
       '@modelcontextprotocol/sdk': 1.30.0(zod@4.6.2)
       '@sqlite.org/sqlite-wasm': 3.53.4-build1
@@ -4213,10 +4214,10 @@ snapshots:
       - utf-8-validate
     optional: true
 
-  '@deveco/deveco-cli@1.3.10(debug@4.4.3)':
+  '@deveco/deveco-cli@1.3.13-alpha(debug@4.4.3)':
     optionalDependencies:
-      '@deveco/deveco-cli-common': 1.3.10(debug@4.4.3)
-      '@deveco/deveco-cli-openharmony-arm64': 1.3.10(debug@4.4.3)
+      '@deveco/deveco-cli-common': 1.3.13-alpha(debug@4.4.3)
+      '@deveco/deveco-cli-openharmony-arm64': 1.3.13-alpha(debug@4.4.3)
     transitivePeerDependencies:
       - '@cfworker/json-schema'
       - bufferutil
@@ -4357,7 +4358,7 @@ snapshots:
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
       cors: 2.8.6
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       eventsource: 3.0.2
       eventsource-parser: 3.1.1
       express: 5.2.1
@@ -4365,7 +4366,7 @@ snapshots:
       hono: 4.13.7
       jose: 6.2.12
       json-schema-typed: 8.0.2
-      pkce-challenge: 5.0.0
+      pkce-challenge: 5.0.2
       raw-body: 3.0.2
       zod: 4.6.2
       zod-to-json-schema: 3.25.2(zod@4.6.2)
@@ -5528,7 +5529,7 @@ snapshots:
 
   '@tybys/wasm-util@0.10.3':
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
     optional: true
 
   '@types/chai@5.2.3':
@@ -5926,6 +5927,13 @@ snapshots:
       shebang-command: 2.0.0
       which: 2.0.2
 
+  cross-spawn@7.1.2:
+    dependencies:
+      path-key: 3.1.1
+      shebang-command: 2.0.0
+      which: 2.0.2
+    optional: true
+
   css-select@5.2.2:
     dependencies:
       boolbase: 1.0.0
@@ -6221,7 +6229,7 @@ snapshots:
       proxy-addr: 2.0.8
       qs: 6.16.0
       range-parser: 1.3.0
-      router: 2.2.0
+      router: 2.3.0
       send: 1.2.1
       serve-static: 2.2.1
       statuses: 2.0.2
@@ -6300,7 +6308,7 @@ snapshots:
 
   fs-extra@11.4.0:
     dependencies:
-      graceful-fs: 4.2.11
+      graceful-fs: 4.2.12
       jsonfile: 6.2.1
       universalify: 2.0.1
     optional: true
@@ -6379,6 +6387,9 @@ snapshots:
       uint8array-extras: 1.6.0
 
   graceful-fs@4.2.11:
+    optional: true
+
+  graceful-fs@4.2.12:
     optional: true
 
   has-property-descriptors@1.0.2:
@@ -7040,9 +7051,6 @@ snapshots:
       semver: 7.8.5
     optional: true
 
-  node-forge@1.4.0:
-    optional: true
-
   node-forge@1.4.3:
     optional: true
 
@@ -7066,7 +7074,7 @@ snapshots:
   object-assign@4.1.1:
     optional: true
 
-  object-inspect@1.13.4:
+  object-inspect@1.14.0:
     optional: true
 
   object-keys@1.1.1:
@@ -7162,7 +7170,7 @@ snapshots:
     dependencies:
       execa: 9.6.1
 
-  pkce-challenge@5.0.0:
+  pkce-challenge@5.0.2:
     optional: true
 
   prebuild-install@7.1.3:
@@ -7200,7 +7208,7 @@ snapshots:
 
   proper-lockfile@4.1.2:
     dependencies:
-      graceful-fs: 4.2.11
+      graceful-fs: 4.2.12
       retry: 0.12.0
       signal-exit: 3.0.7
     optional: true
@@ -7454,7 +7462,7 @@ snapshots:
   retry@0.12.0:
     optional: true
 
-  router@2.2.0:
+  router@2.3.0:
     dependencies:
       debug: 4.4.3
       depd: 2.0.0
@@ -7539,7 +7547,7 @@ snapshots:
   side-channel-list@1.0.1:
     dependencies:
       es-errors: 1.3.0
-      object-inspect: 1.13.4
+      object-inspect: 1.14.0
     optional: true
 
   side-channel-map@1.0.1:
@@ -7547,7 +7555,7 @@ snapshots:
       call-bound: 1.0.4
       es-errors: 1.3.0
       get-intrinsic: 1.3.0
-      object-inspect: 1.13.4
+      object-inspect: 1.14.0
     optional: true
 
   side-channel-weakmap@1.0.2:
@@ -7555,14 +7563,14 @@ snapshots:
       call-bound: 1.0.4
       es-errors: 1.3.0
       get-intrinsic: 1.3.0
-      object-inspect: 1.13.4
+      object-inspect: 1.14.0
       side-channel-map: 1.0.1
     optional: true
 
   side-channel@1.1.1:
     dependencies:
       es-errors: 1.3.0
-      object-inspect: 1.13.4
+      object-inspect: 1.14.0
       side-channel-list: 1.0.1
       side-channel-map: 1.0.1
       side-channel-weakmap: 1.0.2
@@ -7756,7 +7764,7 @@ snapshots:
       '@typescript/typescript-win32-arm64': 7.0.2
       '@typescript/typescript-win32-x64': 7.0.2
 
-  ui-verification-mcp@0.0.18:
+  ui-verification-mcp@0.0.21:
     dependencies:
       ajv: 8.18.0
     optional: true

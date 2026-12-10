@@ -3,7 +3,7 @@ import {
   createMobileDeviceChoices,
   type MobileDeviceCandidate,
 } from "../utils/mobileDevices.ts";
-import { devecocli } from "./devecocli.ts";
+import { devecocli, parseDevecoListOutput } from "./devecocli.ts";
 import {
   getEmulators,
   type HarmonyOsEmulator,
@@ -33,7 +33,7 @@ export async function getConnectedDevices(
     cancelSignal,
   });
   try {
-    const devices: unknown = JSON.parse(stdout);
+    const devices = parseDevecoListOutput(stdout);
     if (!Array.isArray(devices)) throw new Error("result is not an array");
     return devices.map((device, index) => {
       if (typeof device !== "object" || device === null) {

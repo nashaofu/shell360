@@ -1,5 +1,9 @@
 import type { BridgeCapability } from "./capabilities";
-import type { GeneratedKey, GenerateKeyOptions } from "./core";
+import type {
+  GeneratedKey,
+  GenerateKeyOptions,
+  SshConfigPreview,
+} from "./core";
 import type {
   ChangeCryptoEnableOpts,
   ChangeCryptoPasswordOpts,
@@ -17,6 +21,7 @@ import type {
 import type { FileOptions, WriteFileOptions } from "./fs";
 import type { PtyShellOpenOpts, PtyShellOpts, PtyShellSize } from "./pty";
 import type {
+  KnownHostsImportEntry,
   SSHOpenDynamicPortForwarding,
   SSHOpenLocalPortForwarding,
   SSHOpenRemotePortForwarding,
@@ -150,6 +155,12 @@ export interface BridgeBackend {
     deletePortForwarding(portForwarding: PortForwarding): Promise<null>;
   };
   ssh: {
+    importKnownHosts?(
+      source: string,
+      commit: boolean,
+      selection?: string[],
+    ): Promise<KnownHostsImportEntry[]>;
+    removeKnownHost?(line: string): Promise<void>;
     createSession(opts: SSHSessionOpts): SSHSessionImplementation;
     createShell(
       session: SSHSessionImplementation,
@@ -176,6 +187,7 @@ export interface BridgeBackend {
     getMachineUid(): Promise<string | undefined>;
   };
   core: {
+    readSshConfig(path: string): Promise<SshConfigPreview>;
     generateKey(opts: GenerateKeyOptions): Promise<GeneratedKey>;
     openUrl(url: string): Promise<unknown>;
   };

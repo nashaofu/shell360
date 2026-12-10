@@ -4,10 +4,7 @@ use async_trait::async_trait;
 use russh::{
   Channel, ChannelId, ChannelOpenFailure,
   client::{self, ChannelOpenHandle},
-  keys::{
-    HashAlg, PublicKey,
-    known_hosts::{check_known_hosts_path, learn_known_hosts_path},
-  },
+  keys::{HashAlg, PublicKey},
 };
 use serde::Serialize;
 use tauri::{AppHandle, Manager, Runtime, State, async_runtime};
@@ -51,26 +48,25 @@ impl<R: Runtime> client::Handler for SSHClient<R> {
   ) -> impl Future<Output = Result<bool, Self::Error>> + Send {
     async {
       let known_hosts_path = get_known_hosts_path(&self.app_handle)?;
-      if check_known_hosts_path(
+      let decision = self
+        .check_server_key
+        .as_ref()
+        .map(|decision| match decision {
+          SSHSessionCheckServerKey::Continue => {
+            shell360_ssh::known_hosts::UnknownKeyDecision::Continue
+          }
+          SSHSessionCheckServerKey::AddAndContinue => {
+            shell360_ssh::known_hosts::UnknownKeyDecision::AddAndContinue
+          }
+        });
+      if shell360_ssh::known_hosts::check_server_key::<SSHError>(
+        &known_hosts_path,
         &self.hostname,
         self.port,
         server_public_key,
-        &known_hosts_path,
+        decision,
       )? {
         Ok(true)
-      } else if let Some(check_server_key) = &self.check_server_key {
-        match check_server_key {
-          SSHSessionCheckServerKey::Continue => Ok(true),
-          SSHSessionCheckServerKey::AddAndContinue => {
-            learn_known_hosts_path(
-              &self.hostname,
-              self.port,
-              server_public_key,
-              &known_hosts_path,
-            )?;
-            Ok(true)
-          }
-        }
       } else {
         Err(SSHError::UnknownKey {
           algorithm: server_public_key.algorithm().to_string(),

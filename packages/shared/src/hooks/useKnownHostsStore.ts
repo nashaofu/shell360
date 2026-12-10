@@ -5,14 +5,15 @@ import {
   removeKnownHostLine,
 } from "@/utils/knownHosts";
 
-type UseKnownHostsStoreOptions = {
-  readText: () => Promise<string>;
-  writeText: (data: string) => Promise<void>;
-};
+type UseKnownHostsStoreOptions = { readText: () => Promise<string> } & (
+  | { writeText: (data: string) => Promise<void>; removeLine?: never }
+  | { removeLine: (line: string) => Promise<void>; writeText?: never }
+);
 
 export function useKnownHostsStore({
   readText,
   writeText,
+  removeLine,
 }: UseKnownHostsStoreOptions) {
   const [items, setItems] = useState<KnownHost[]>([]);
   const [error, setError] = useState<unknown>();
@@ -33,6 +34,10 @@ export function useKnownHostsStore({
 
   const remove = useCallback(
     async (knownHost: KnownHost) => {
+      if (removeLine) {
+        await removeLine(knownHost.rawLine);
+        return refresh();
+      }
       const data = await readText();
       const nextData = removeKnownHostLine(data, knownHost);
       await writeText(nextData);
@@ -41,7 +46,7 @@ export function useKnownHostsStore({
       setItems(nextItems);
       return nextItems;
     },
-    [readText, writeText],
+    [readText, refresh, removeLine, writeText],
   );
 
   useEffect(() => {

@@ -21,6 +21,7 @@ strum = { workspace = true, features = ["derive"] }
 russh-sftp.workspace = true
 rusocks.workspace = true
 tauri-plugin-fs.workspace = true
+shell360-ssh = { path = "../shell360-ssh" }
 
 [build-dependencies]
 tauri-plugin = { workspace = true, features = ["build"] }

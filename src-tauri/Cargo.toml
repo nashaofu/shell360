@@ -31,6 +31,10 @@ serde_json.workspace = true
 log.workspace = true
 thiserror.workspace = true
 webbrowser = "1.2.1"
+ssh2-config = "0.10"
+dirs = "7"
+glob = "0.3"
+tempfile = "3"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = { version = "2.10.1", default-features = false, features = [

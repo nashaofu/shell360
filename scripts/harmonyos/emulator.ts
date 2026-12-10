@@ -1,6 +1,6 @@
 import timers from "node:timers/promises";
 import { WORKSPACE_DIR } from "./constants.ts";
-import { devecocli } from "./devecocli.ts";
+import { devecocli, parseDevecoListOutput } from "./devecocli.ts";
 import { getConnectedDevices } from "./devices.ts";
 
 const BOOT_ATTEMPTS = 180;
@@ -29,11 +29,9 @@ function readString(
 }
 
 function parseEmulators(output: string): HarmonyOsEmulator[] {
-  if (output.trim() === "[Empty]") return [];
-
   let instances: unknown;
   try {
-    instances = JSON.parse(output);
+    instances = parseDevecoListOutput(output);
   } catch (error) {
     throw new Error("Failed to parse HarmonyOS emulator list", {
       cause: error,

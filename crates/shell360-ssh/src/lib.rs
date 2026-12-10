@@ -17,11 +17,7 @@ use russh::{
   Channel as RusshChannel, ChannelId, ChannelMsg, ChannelReadHalf, ChannelWriteHalf, Disconnect,
   Error as RusshError, MethodKind, MethodSet,
   client::{self, AuthResult, ChannelOpenHandle, Handle, KeyboardInteractiveAuthResponse},
-  keys::{
-    Certificate, HashAlg, PublicKey, decode_secret_key,
-    key::PrivateKeyWithHashAlg,
-    known_hosts::{check_known_hosts_path, learn_known_hosts_path},
-  },
+  keys::{Certificate, HashAlg, PublicKey, decode_secret_key, key::PrivateKeyWithHashAlg},
 };
 use russh_sftp::{
   client::{self as sftp_client, SftpSession},
@@ -39,6 +35,7 @@ use tokio::{
 
 mod error;
 mod events;
+pub mod known_hosts;
 
 pub use error::{KeyboardInteractiveData, KeyboardInteractivePrompt, SshError};
 pub use events::{DisconnectReason, SshEvent, SshEventPayload, SshEventSink};
@@ -1245,29 +1242,23 @@ impl client::Handler for SshClient {
         .state
         .upgrade()
         .ok_or_else(|| SshError::Other("SSH service was dropped".to_string()))?;
-      if check_known_hosts_path(
+      let decision = self.check_server_key.map(|decision| match decision {
+        CheckServerKey::Continue => known_hosts::UnknownKeyDecision::Continue,
+        CheckServerKey::AddAndContinue => known_hosts::UnknownKeyDecision::AddAndContinue,
+      });
+      if known_hosts::check_server_key::<SshError>(
+        &state.known_hosts_path,
         &self.hostname,
         self.port,
         server_public_key,
-        &state.known_hosts_path,
+        decision,
       )? {
-        return Ok(true);
-      }
-      match self.check_server_key {
-        Some(CheckServerKey::Continue) => Ok(true),
-        Some(CheckServerKey::AddAndContinue) => {
-          learn_known_hosts_path(
-            &self.hostname,
-            self.port,
-            server_public_key,
-            &state.known_hosts_path,
-          )?;
-          Ok(true)
-        }
-        None => Err(SshError::UnknownKey {
+        Ok(true)
+      } else {
+        Err(SshError::UnknownKey {
           algorithm: server_public_key.algorithm().to_string(),
           fingerprint: server_public_key.fingerprint(HashAlg::Sha256),
-        }),
+        })
       }
     }
   }

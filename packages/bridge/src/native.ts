@@ -388,6 +388,8 @@ export function createNativeBackend(transport: NativeJsb): BridgeBackend {
       getMachineUid: () => transport.invoke("machineUid.getMachineUid"),
     },
     core: {
+      readSshConfig: () =>
+        Promise.reject(new Error("SSH config import is desktop-only.")),
       generateKey: (opts) => transport.invoke("keygen.generate", opts),
       openUrl: (url) => transport.invoke("core.openUrl", { url }),
     },

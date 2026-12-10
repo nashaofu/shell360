@@ -1,8 +1,10 @@
 import { Badge, Button, Flex } from "@radix-ui/themes";
-import { BaseDirectory, readTextFile, writeTextFile } from "bridge/fs";
+import { BaseDirectory, readTextFile } from "bridge/fs";
+import { removeKnownHost } from "bridge/ssh";
 import { type MouseEvent, useCallback, useMemo, useState } from "react";
 import { getTagTone, type KnownHost, useKnownHostsStore } from "shared";
 import Empty from "@/components/Empty";
+import ImportKnownHosts from "@/components/ImportKnownHosts";
 import ListToolbar from "@/components/ListToolbar";
 import PanelTable from "@/components/PanelTable";
 import { useConfirmDelete } from "@/hooks/useConfirmDelete";
@@ -40,7 +42,7 @@ function getTagColor(tag: string) {
 export default function KnownHosts() {
   const [keyword, setKeyword] = useState("");
   const confirmDelete = useConfirmDelete();
-  const { items, remove } = useKnownHostsStore({
+  const { items, refresh, remove } = useKnownHostsStore({
     readText: useCallback(async () => {
       try {
         return await readTextFile(KNOWN_HOSTS_PATH, {
@@ -50,11 +52,7 @@ export default function KnownHosts() {
         return "";
       }
     }, []),
-    writeText: useCallback(async (data: string) => {
-      await writeTextFile(KNOWN_HOSTS_PATH, data, {
-        baseDir: KNOWN_HOSTS_BASE_DIR,
-      });
-    }, []),
+    removeLine: removeKnownHost,
   });
 
   const onDelete = useCallback(
@@ -93,7 +91,9 @@ export default function KnownHosts() {
         keyword={keyword}
         onKeywordChange={setKeyword}
         searchPlaceholder="Filter hosts..."
-      />
+      >
+        <ImportKnownHosts refresh={refresh} />
+      </ListToolbar>
       <div className={styles.content}>
         {filteredItems.length ? (
           <PanelTable>

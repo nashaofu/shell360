@@ -1110,4 +1110,17 @@ Denies the ssh_shell command without any pre-configured scope.
 
 </td>
 </tr>
+
+<tr>
+<td>
+
+`ssh:manage-known-hosts`
+
+</td>
+<td>
+
+Allows importing and removing known host keys.
+
+</td>
+</tr>
 </table>

@@ -21,6 +21,8 @@ import { check } from "@tauri-apps/plugin-updater";
 import * as data from "tauri-plugin-data";
 import { PtyShell as TauriPtyShell } from "tauri-plugin-pty";
 import {
+  importKnownHosts,
+  removeKnownHost,
   SSHPortForwarding as TauriSSHPortForwarding,
   SSHSession as TauriSSHSession,
   SSHSftp as TauriSSHSftp,
@@ -70,6 +72,8 @@ function createTauriBackend(): BridgeBackend {
     },
     data: data as unknown as BridgeBackend["data"],
     ssh: {
+      importKnownHosts,
+      removeKnownHost,
       createSession: (opts) =>
         new TauriSSHSession(opts) as unknown as SSHSessionImplementation,
       createShell: (session, opts) =>
@@ -104,6 +108,7 @@ function createTauriBackend(): BridgeBackend {
       },
     },
     core: {
+      readSshConfig: (path) => invoke("read_ssh_config", { path }),
       generateKey: (opts) => invoke("generate_key", opts),
       openUrl: (url) => invoke("open_url", { url }),
     },
