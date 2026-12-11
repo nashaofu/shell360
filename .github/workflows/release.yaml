@@ -87,7 +87,7 @@ jobs:
             build: bash ./scripts/linux.sh
 
           - name: ios
-            host: macos-latest
+            host: xcode-27
             build: bash ./scripts/ios.sh
 
           - name: android
@@ -104,6 +104,12 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+
+      - name: Verify iOS SDK
+        if: ${{ matrix.name == 'ios' }}
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
