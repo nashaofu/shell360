@@ -35,6 +35,10 @@ pnpm --filter desktop run tsc
 pnpm run check          # biome check .
 pnpm run check:fix      # biome check . --write
 
+# TOML format (Taplo)
+pnpm run toml:check     # check TOML formatting
+pnpm run toml:fix       # format TOML files
+
 # Dev server (no root dev script — run per package)
 pnpm --filter desktop run dev   # rsbuild dev
 pnpm --filter shared run dev     # rslib build --watch
@@ -92,6 +96,7 @@ Android dev helpers live in `scripts/android/`: `constants.ts` resolves shared p
 - **Desktop panels**: dockview-react
 - **Backend**: Rust, Sea ORM + SQLite, `ssh-key` crate
 - **Linting**: Biome 2 (a11y rules disabled)
+- **TOML formatting**: Taplo (`taplo.toml`)
 - **TypeScript**: 6.x, strict mode, `noUnusedLocals`, `noUnusedParameters`, project references
 
 ## Frontend ↔ Backend Communication

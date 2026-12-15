@@ -1,0 +1,22 @@
+include = ["**/*.toml"]
+
+[formatting]
+align_entries = false
+align_comments = false
+array_trailing_comma = true
+column_width = 100
+indent_string = "  "
+reorder_keys = false
+reorder_arrays = false
+
+[[rule]]
+include = ["Cargo.toml", "**/Cargo.toml"]
+
+[rule.formatting]
+reorder_keys = true
+
+[[rule]]
+include = ["**/permissions/**/*.toml"]
+
+[rule.formatting]
+reorder_keys = false
