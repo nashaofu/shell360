@@ -2,8 +2,8 @@ use serde::{Deserialize, Serialize};
 use ssh_key::{
   EcdsaCurve, LineEnding, PrivateKey,
   private::{EcdsaKeypair, Ed25519Keypair, KeypairData, RsaKeypair},
-  rand_core::OsRng,
 };
+use ssh_key::{getrandom::SysRng, rand_core::UnwrapErr};
 use thiserror::Error;
 
 pub type KeygenResult<T> = Result<T, KeygenError>;
@@ -44,14 +44,18 @@ pub struct GeneratedKey {
 
 pub fn generate_key(algorithm: Algorithm, passphrase: Option<&str>) -> KeygenResult<GeneratedKey> {
   let keypair_data = match algorithm {
-    Algorithm::Ed25519 => KeypairData::from(Ed25519Keypair::random(&mut OsRng)),
-    Algorithm::Rsa { bit_size } => KeypairData::from(RsaKeypair::random(&mut OsRng, bit_size)?),
-    Algorithm::Ecdsa { curve } => KeypairData::from(EcdsaKeypair::random(&mut OsRng, curve)?),
+    Algorithm::Ed25519 => KeypairData::from(Ed25519Keypair::random(&mut UnwrapErr(SysRng))),
+    Algorithm::Rsa { bit_size } => {
+      KeypairData::from(RsaKeypair::random(&mut UnwrapErr(SysRng), bit_size)?)
+    }
+    Algorithm::Ecdsa { curve } => {
+      KeypairData::from(EcdsaKeypair::random(&mut UnwrapErr(SysRng), curve)?)
+    }
   };
 
   let mut private_key = PrivateKey::new(keypair_data, "shell360")?;
   if let Some(passphrase) = passphrase.filter(|value| !value.is_empty()) {
-    private_key = private_key.encrypt(&mut OsRng, passphrase)?;
+    private_key = private_key.encrypt(&mut UnwrapErr(SysRng), passphrase)?;
     private_key.set_comment("shell360");
   }
 

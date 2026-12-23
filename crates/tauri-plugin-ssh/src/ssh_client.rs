@@ -4,7 +4,7 @@ use async_trait::async_trait;
 use russh::{
   Channel, ChannelId, ChannelOpenFailure,
   client::{self, ChannelOpenHandle},
-  keys::{HashAlg, PublicKey},
+  keys::{HashAlg, PublicKeyOrCertificate},
 };
 use serde::Serialize;
 use tauri::{AppHandle, Manager, Runtime, State, async_runtime};
@@ -44,9 +44,16 @@ impl<R: Runtime> client::Handler for SSHClient<R> {
 
   fn check_server_key(
     &mut self,
-    server_public_key: &PublicKey,
+    server_key: &PublicKeyOrCertificate,
   ) -> impl Future<Output = Result<bool, Self::Error>> + Send {
     async {
+      let PublicKeyOrCertificate::PublicKey {
+        key: server_public_key,
+        ..
+      } = server_key
+      else {
+        return Ok(false);
+      };
       let known_hosts_path = get_known_hosts_path(&self.app_handle)?;
       let decision = self
         .check_server_key

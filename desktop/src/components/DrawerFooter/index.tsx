@@ -1,5 +1,6 @@
 import { Button, Flex } from "@radix-ui/themes";
 import type { ReactNode } from "react";
+import styles from "./index.module.less";
 
 type DrawerFooterProps = {
   loading?: boolean;
@@ -28,7 +29,10 @@ export default function DrawerFooter({
       >
         {cancelLabel}
       </Button>
-      <Flex style={{ flex: 1 }} gap="1">
+      <Flex
+        className={extra ? styles.buttonGroup : undefined}
+        style={{ flex: 1 }}
+      >
         <Button style={{ flex: 1 }} loading={loading} onClick={onSubmit}>
           {submitLabel}
         </Button>

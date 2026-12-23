@@ -714,8 +714,13 @@ pub async fn session_authenticate<R: Runtime>(
           cert.algorithm()
         );
 
+        let hash = session.best_supported_rsa_hash().await?.unwrap_or_default();
         let auth_res = session
-          .authenticate_openssh_cert(username, Arc::new(key_pair), cert)
+          .authenticate_openssh_cert(
+            username,
+            PrivateKeyWithHashAlg::new(Arc::new(key_pair), hash),
+            cert,
+          )
           .await?;
 
         log::info!(

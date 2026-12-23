@@ -2,8 +2,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import { v4 as uuidV4 } from "uuid";
 
 export type SSHSessionDisconnectReason =
-  | { type: "server" }
-  | { type: "error"; message: string };
+  { type: "server" } | { type: "error"; message: string };
 
 export type SSHSessionDisconnectEvent = {
   type: "disconnect";

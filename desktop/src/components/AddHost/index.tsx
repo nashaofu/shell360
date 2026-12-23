@@ -228,11 +228,11 @@ export default function AddHost({ open, data, onOk, onCancel }: AddHostProps) {
             extra={
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger>
-                  <Button variant="soft">
+                  <Button aria-label="More save options">
                     <MoreIcon />
                   </Button>
                 </DropdownMenu.Trigger>
-                <DropdownMenu.Content side="bottom" align="end" sideOffset={4}>
+                <DropdownMenu.Content side="top" align="end" sideOffset={4}>
                   {menus.map((item) => (
                     <DropdownMenu.Item
                       key={item.value}

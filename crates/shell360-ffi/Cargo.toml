@@ -1,7 +1,7 @@
 [package]
+edition = "2024"
 name = "shell360-ffi"
 version = "0.1.0"
-edition = "2024"
 
 [lib]
 crate-type = ["cdylib", "staticlib", "rlib"]
@@ -13,10 +13,10 @@ path = "src/bin/uniffi_bindgen.rs"
 [dependencies]
 jsb-core = { path = "../jsb-core" }
 log.workspace = true
-shell360-runtime = { path = "../shell360-runtime" }
 serde_json.workspace = true
+shell360-runtime = { path = "../shell360-runtime" }
 thiserror.workspace = true
-uniffi = { version = "0.32.0", features = ["cli"] }
+uniffi = { version = "0.33.0", features = ["cli"] }
 
 [dev-dependencies]
-tempfile = "3.26.0"
+tempfile = "3.27.0"

@@ -24,8 +24,7 @@ export interface JSBInvokeResponseError {
 }
 
 export type JSBInvokeResponse<TResponse = unknown> =
-  | JSBInvokeResponseSuccess<TResponse>
-  | JSBInvokeResponseError;
+  JSBInvokeResponseSuccess<TResponse> | JSBInvokeResponseError;
 
 export interface JSBEmitMessage<TPayload = unknown> {
   readonly type: "emit";

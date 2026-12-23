@@ -1,11 +1,7 @@
 import type { TransferQueueItem } from "shared";
 
 export type TransferStatus =
-  | "transferring"
-  | "paused"
-  | "completed"
-  | "failed"
-  | "cancelled";
+  "transferring" | "paused" | "completed" | "failed" | "cancelled";
 
 export type TransferInfo = {
   type: "upload" | "download";

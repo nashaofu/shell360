@@ -16,12 +16,7 @@ import { formatBytes, formatEta, formatSpeed } from "@/utils/display";
 import styles from "./index.module.less";
 
 export type QueueItemStatus =
-  | "waiting"
-  | "transferring"
-  | "paused"
-  | "completed"
-  | "failed"
-  | "cancelled";
+  "waiting" | "transferring" | "paused" | "completed" | "failed" | "cancelled";
 
 export type TransferQueueItem = {
   id: string;

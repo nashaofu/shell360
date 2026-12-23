@@ -31,5 +31,5 @@ permissions = [
   "allow-sftp-channel",
   "allow-sftp-cancel-task",
   "allow-sftp-pause-task",
-  "allow-sftp-resume-task"
+  "allow-sftp-resume-task",
 ]

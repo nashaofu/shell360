@@ -32,8 +32,7 @@ export function removeKnownHost(line: string) {
 }
 
 export type SSHSessionDisconnectReason =
-  | { type: "server" }
-  | { type: "error"; message: string };
+  { type: "server" } | { type: "error"; message: string };
 
 export type SSHSessionDisconnectEvent = {
   type: "disconnect";

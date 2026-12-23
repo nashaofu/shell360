@@ -128,6 +128,7 @@ pub async fn sftp_open<R: Runtime>(
       max_packet_len: 5 * 1024 * 1024, // 5 MiB
       max_concurrent_writes: 16,
       request_timeout_secs: 30,
+      ..Default::default()
     };
 
     let sftp_session = SftpSession::new_with_config(sftp_channel.into_stream(), config).await?;

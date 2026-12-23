@@ -17,7 +17,9 @@ use russh::{
   Channel as RusshChannel, ChannelId, ChannelMsg, ChannelReadHalf, ChannelWriteHalf, Disconnect,
   Error as RusshError, MethodKind, MethodSet,
   client::{self, AuthResult, ChannelOpenHandle, Handle, KeyboardInteractiveAuthResponse},
-  keys::{Certificate, HashAlg, PublicKey, decode_secret_key, key::PrivateKeyWithHashAlg},
+  keys::{
+    Certificate, HashAlg, PublicKeyOrCertificate, decode_secret_key, key::PrivateKeyWithHashAlg,
+  },
 };
 use russh_sftp::{
   client::{self as sftp_client, SftpSession},
@@ -447,9 +449,16 @@ impl SshService {
         let key = decode_secret_key(&private_key, non_empty(passphrase).as_deref())?;
         let certificate = Certificate::from_openssh(&certificate)
           .map_err(|error| SshError::Other(format!("Failed to parse certificate: {error}")))?;
+        let hash = timeout(OPERATION_TIMEOUT, handle.best_supported_rsa_hash())
+          .await??
+          .unwrap_or_default();
         let result = timeout(
           OPERATION_TIMEOUT,
-          handle.authenticate_openssh_cert(username, Arc::new(key), certificate),
+          handle.authenticate_openssh_cert(
+            username,
+            PrivateKeyWithHashAlg::new(Arc::new(key), hash),
+            certificate,
+          ),
         )
         .await??;
         auth_result("Certificate", result, None)?
@@ -650,6 +659,7 @@ impl SshService {
       max_packet_len: 5 * 1024 * 1024,
       max_concurrent_writes: 16,
       request_timeout_secs: 30,
+      ..Default::default()
     };
     let session = timeout(
       OPERATION_TIMEOUT,
@@ -1235,13 +1245,22 @@ impl client::Handler for SshClient {
 
   fn check_server_key(
     &mut self,
-    server_public_key: &PublicKey,
+    server_key: &PublicKeyOrCertificate,
   ) -> impl Future<Output = Result<bool, Self::Error>> + Send {
     async {
       let state = self
         .state
         .upgrade()
         .ok_or_else(|| SshError::Other("SSH service was dropped".to_string()))?;
+      let PublicKeyOrCertificate::PublicKey {
+        key: server_public_key,
+        ..
+      } = server_key
+      else {
+        return Err(SshError::Other(
+          "SSH host certificates are not supported".to_string(),
+        ));
+      };
       let decision = self.check_server_key.map(|decision| match decision {
         CheckServerKey::Continue => known_hosts::UnknownKeyDecision::Continue,
         CheckServerKey::AddAndContinue => known_hosts::UnknownKeyDecision::AddAndContinue,

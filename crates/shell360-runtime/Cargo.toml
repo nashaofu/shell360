@@ -1,7 +1,7 @@
 [package]
+edition = "2024"
 name = "shell360-runtime"
 version = "0.1.0"
-edition = "2024"
 
 [lib]
 crate-type = ["rlib"]
@@ -12,13 +12,13 @@ jsb-core = { path = "../jsb-core" }
 log.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
-shell360-store = { path = "../shell360-store" }
 shell360-keygen = { path = "../shell360-keygen" }
 shell360-ssh = { path = "../shell360-ssh" }
+shell360-store = { path = "../shell360-store" }
 thiserror.workspace = true
-tokio = { version = "1.52.3", features = ["rt-multi-thread"] }
+tokio = { version = "1.55.0", features = ["rt-multi-thread"] }
 uuid = { workspace = true, features = ["v4"] }
 
 [dev-dependencies]
-ssh-key = { version = "0.6.7", features = ["ed25519"] }
-tempfile = "3.26.0"
+ssh-key = { version = "0.7.1", features = ["ed25519"] }
+tempfile = "3.27.0"

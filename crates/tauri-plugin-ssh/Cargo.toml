@@ -1,27 +1,27 @@
 [package]
-name = "tauri-plugin-ssh"
-version = "0.0.0"
 authors = ["You"]
 description = "Tauri plugin for SSH"
 edition = "2024"
 exclude = ["/webview-dist", "/webview-src", "/node_modules"]
 links = "tauri-plugin-ssh"
+name = "tauri-plugin-ssh"
+version = "0.0.0"
 
 [dependencies]
-tauri = { workspace = true, features = [] }
-log.workspace = true
-serde.workspace = true
-thiserror.workspace = true
-russh = { workspace = true, features = ["flate2", "ring", "rsa"] }
-uuid = { workspace = true, features = ["serde", "v4"] }
 async-trait.workspace = true
-tokio = { workspace = true, features = ["full"] }
-serde_json.workspace = true
-strum = { workspace = true, features = ["derive"] }
-russh-sftp.workspace = true
+log.workspace = true
 rusocks.workspace = true
-tauri-plugin-fs.workspace = true
+russh = { workspace = true, features = ["flate2", "ring", "rsa"] }
+russh-sftp.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 shell360-ssh = { path = "../shell360-ssh" }
+strum = { workspace = true, features = ["derive"] }
+tauri = { workspace = true, features = [] }
+tauri-plugin-fs.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["full"] }
+uuid = { workspace = true, features = ["serde", "v4"] }
 
 [build-dependencies]
 tauri-plugin = { workspace = true, features = ["build"] }
