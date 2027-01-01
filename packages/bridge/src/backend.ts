@@ -198,6 +198,15 @@ export interface BridgeBackend {
     destroyDialogPath(path: string | string[] | null): Promise<void>;
   };
   fs: {
+    readPickedFile(
+      path: string,
+      signal: AbortSignal,
+    ): Promise<{ name: string; bytes: Uint8Array }>;
+    writePickedFile(
+      path: string,
+      bytes: Uint8Array,
+      signal: AbortSignal,
+    ): Promise<void>;
     readTextFile(path: string, opts?: FileOptions): Promise<string>;
     writeTextFile(
       path: string,

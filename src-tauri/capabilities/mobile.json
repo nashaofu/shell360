@@ -13,7 +13,10 @@
     "core:window:allow-close",
     "core:window:allow-is-maximized",
     "core:app:allow-version",
+    "core:path:default",
     "fs:default",
+    "fs:allow-read-file",
+    "fs:allow-write-file",
     "fs:allow-write-text-file",
     {
       "identifier": "fs:scope",

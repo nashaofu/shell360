@@ -60,13 +60,13 @@ impl DataService {
     if let Some(parent) = options.database_path.parent() {
       fs::create_dir_all(parent).await?;
     }
-    if !options.database_path.exists() {
-      fs::File::create(&options.database_path).await?;
-    }
-
-    let mut connect_options =
-      ConnectOptions::new(format!("sqlite://{}", options.database_path.display()));
-    connect_options.max_connections(6).min_connections(1);
+    // SeaORM uses the URI to select the driver. SQLx takes the real path as a filename.
+    let database_path = options.database_path.clone();
+    let mut connect_options = ConnectOptions::new("sqlite:data.db");
+    connect_options
+      .max_connections(6)
+      .min_connections(1)
+      .map_sqlx_sqlite_opts(move |opts| opts.filename(&database_path).create_if_missing(true));
     let database = Database::connect(connect_options).await?;
     Migrator::up(&database, None).await?;
     let crypto = CryptoManager::open(
@@ -445,6 +445,36 @@ mod tests {
     let (_directory, service) = service().await;
     let inserted = service.add_key(key()).await.expect("add key");
     assert_eq!(service.get_keys().await.expect("get keys"), vec![inserted]);
+  }
+
+  #[tokio::test]
+  async fn reopens_database_at_literal_path() {
+    let directory = tempfile::tempdir().expect("create temp directory");
+    let database_path = directory.path().join("数据 # %2F.db");
+    let options = || DataOptions {
+      database_path: database_path.clone(),
+      config_path: directory.path().join("config.json"),
+      legacy_vault_path: None,
+      event_sink: Arc::new(NoopDataEventSink),
+    };
+
+    let service = DataService::open(options())
+      .await
+      .expect("open data service");
+    let inserted = service.add_key(key()).await.expect("add key");
+    service
+      .database()
+      .await
+      .expect("get database")
+      .close()
+      .await
+      .expect("close database");
+    assert!(database_path.is_file());
+
+    let reopened = DataService::open(options())
+      .await
+      .expect("reopen data service");
+    assert_eq!(reopened.get_keys().await.expect("get keys"), vec![inserted]);
   }
 
   #[tokio::test]

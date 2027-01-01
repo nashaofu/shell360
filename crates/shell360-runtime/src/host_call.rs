@@ -1,6 +1,8 @@
 use jsb_core::{JsbErrorPayload, JsbInvokeCompletion};
 use serde::Deserialize;
 
+use crate::picked_file::StagedFile;
+
 /// In-flight platform host call tracked while the platform works on a
 /// primitive. Upload/Download variants own a staging-file path that must be
 /// cleaned up if the call is cancelled or the channel closes.
@@ -27,12 +29,14 @@ pub(crate) enum HostCallKind {
     result_json: String,
     staging_path: String,
   },
+  ReadPicked(StagedFile),
+  WritePicked(StagedFile),
 }
 
 impl HostCallKind {
   pub(crate) fn staging_path(&self) -> Option<&str> {
     match self {
-      Self::Primitive => None,
+      Self::Primitive | Self::ReadPicked(_) | Self::WritePicked(_) => None,
       Self::Upload { staging_path, .. } | Self::Download { staging_path, .. } => Some(staging_path),
     }
   }

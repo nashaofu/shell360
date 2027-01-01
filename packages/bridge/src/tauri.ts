@@ -1,6 +1,7 @@
 import { commands } from "@skipperndt/plugin-machine-uid";
 import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
+import { basename } from "@tauri-apps/api/path";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
 import {
@@ -11,8 +12,10 @@ import {
   type SaveDialogOptions as TauriSaveDialogOptions,
 } from "@tauri-apps/plugin-dialog";
 import {
+  readFile,
   readTextFile,
   BaseDirectory as TauriBaseDirectory,
+  writeFile,
   writeTextFile,
 } from "@tauri-apps/plugin-fs";
 import { relaunch } from "@tauri-apps/plugin-process";
@@ -126,6 +129,19 @@ function createTauriBackend(): BridgeBackend {
       },
     },
     fs: {
+      async readPickedFile(path, signal) {
+        signal.throwIfAborted();
+        const [name, bytes] = await Promise.all([
+          basename(path),
+          readFile(path),
+        ]);
+        signal.throwIfAborted();
+        return { name, bytes };
+      },
+      async writePickedFile(path, bytes, signal) {
+        signal.throwIfAborted();
+        await writeFile(path, bytes);
+      },
       readTextFile: (path, opts) =>
         readTextFile(path, {
           baseDir: resolveBaseDir(opts),

@@ -258,6 +258,7 @@ impl NativeJsb {
         .iter()
         .map(|method| method.name),
     ));
+    invoker.attach_jsb(&jsb);
     let native = Arc::new(Self { jsb, invoker });
     runtime.event_sink.attach(&native);
     native
@@ -543,7 +544,7 @@ mod tests {
     });
     assert!(jsb.emit("not json".into()).is_err());
 
-    assert_eq!(jsb.registered_methods().len(), 70);
+    assert_eq!(jsb.registered_methods().len(), 73);
     jsb.close_channel(channel_id).expect("close channel");
   }
 }

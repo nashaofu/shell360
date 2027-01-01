@@ -1,0 +1,24 @@
+diff --git a/dist/core.js b/dist/core.js
+index d6bcc36cc4f2f531e9e798e375b310d48fd8e48c..d76315c89753a940f2ce63ba334124d9fc0f6fb7 100644
+--- a/dist/core.js
++++ b/dist/core.js
+@@ -67,14 +67,18 @@ export function createSession(create, { sendToRemote, writeToTerminal, onSendFil
+             const pending = new AbortController();
+             if (isPicker)
+                 picker = pending;
+-            const signal = AbortSignal.any([controller.signal, pending.signal]);
++            const signal = pending.signal;
++            const abortPending = () => pending.abort(controller.signal.reason);
+             const cancel = () => {
++                controller.signal.removeEventListener("abort", abortPending);
+                 if (picker === pending)
+                     picker = undefined;
+                 done(null, cancelled);
+             };
+             signal.addEventListener("abort", cancel, { once: true });
++            controller.signal.addEventListener("abort", abortPending, { once: true });
+             function finish(error, value) {
++                controller.signal.removeEventListener("abort", abortPending);
+                 signal.removeEventListener("abort", cancel);
+                 if (picker === pending)
+                     picker = undefined;

@@ -4,6 +4,7 @@ mod events;
 mod host_call;
 mod invoker;
 mod methods;
+mod picked_file;
 mod runtime;
 
 pub use error::RuntimeError;

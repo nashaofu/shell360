@@ -15,6 +15,7 @@
     "core:app:allow-version",
     "core:path:default",
     "fs:default",
+    "fs:allow-read-file",
     "fs:allow-write-text-file",
     "fs:allow-write-file",
     {

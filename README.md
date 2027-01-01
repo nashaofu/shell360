@@ -84,6 +84,7 @@ Join our [TestFlight](https://testflight.apple.com/join/teqJZCRm) Or [Google Pla
 ### 📁 File Management
 
 - Powerful SFTP client for file transfer
+- Run `trz` on the SSH host to upload local files or `tsz <file>` to download a file from the terminal
 
 ### 🔄 Port Forwarding
 

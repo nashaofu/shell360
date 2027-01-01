@@ -87,8 +87,7 @@ final class IosHostServices: HostServices, @unchecked Sendable {
             // handled entirely by the frontend router, so this is a no-op.
             return nil
         case "readScopedFile":
-            try Self.readScopedFile(params)
-            return nil
+            return try Self.readScopedFile(params)
         case "writeScopedFile":
             try Self.writeScopedFile(params)
             return nil
@@ -132,19 +131,24 @@ final class IosHostServices: HostServices, @unchecked Sendable {
         return URL(fileURLWithPath: path)
     }
 
-    private static func readScopedFile(_ params: [String: Any]) throws {
+    private static func readScopedFile(_ params: [String: Any]) throws -> String {
         let source = try fileUrl(try requireString(params, "source"), "source")
+        let accessingSource = source.startAccessingSecurityScopedResource()
+        defer { if accessingSource { source.stopAccessingSecurityScopedResource() } }
         let target = URL(fileURLWithPath: try requireString(params, "targetPath"))
         try FileManager.default.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
         if FileManager.default.fileExists(atPath: target.path) {
             try FileManager.default.removeItem(at: target)
         }
         try FileManager.default.copyItem(at: source, to: target)
+        return source.lastPathComponent
     }
 
     private static func writeScopedFile(_ params: [String: Any]) throws {
         let source = URL(fileURLWithPath: try requireString(params, "sourcePath"))
         let target = try fileUrl(try requireString(params, "target"), "target")
+        let accessingTarget = target.startAccessingSecurityScopedResource()
+        defer { if accessingTarget { target.stopAccessingSecurityScopedResource() } }
         let temporary = target.deletingLastPathComponent()
             .appendingPathComponent(".shell360-" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: temporary) }

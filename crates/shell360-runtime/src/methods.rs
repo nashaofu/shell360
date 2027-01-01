@@ -46,6 +46,9 @@ fn build_specs() -> Vec<MethodSpec> {
     "core.healthCheck",
     "app.getVersion",
     "machineUid.getMachineUid",
+    "fs.openRead",
+    "fs.openWrite",
+    "fs.finishWrite",
     "keygen.generate",
     "data.checkIsEnableCrypto",
     "data.checkIsInitCrypto",
@@ -122,7 +125,10 @@ fn host(name: &'static str) -> MethodSpec {
 fn rust(name: &'static str) -> MethodSpec {
   MethodSpec {
     name,
-    binary: name == "ssh.shell.open" || name == "ssh.shell.send",
+    binary: matches!(
+      name,
+      "ssh.shell.open" | "ssh.shell.send" | "fs.openRead" | "fs.openWrite"
+    ),
     events: method_events(name),
     error_domain: "rust",
   }
@@ -164,7 +170,7 @@ mod tests {
       .iter()
       .map(|method| method.name)
       .collect::<HashSet<_>>();
-    assert_eq!(methods.len(), 70);
+    assert_eq!(methods.len(), 73);
     assert_eq!(unique.len(), methods.len());
   }
 
@@ -172,10 +178,13 @@ mod tests {
   fn checked_in_bridge_method_type_is_current() {
     let declaration = std::fs::read_to_string(concat!(
       env!("CARGO_MANIFEST_DIR"),
-      "/../../bridge/src/jsb-methods.ts"
+      "/../../packages/bridge/src/jsb-methods.ts"
     ))
     .expect("read checked-in bridge method type");
-    assert_eq!(declaration.trim(), method_typescript().trim());
+    assert_eq!(
+      declaration.replace("\r\n", "\n").trim(),
+      method_typescript().trim()
+    );
   }
 
   #[test]

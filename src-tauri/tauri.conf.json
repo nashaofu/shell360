@@ -17,7 +17,11 @@
     "security": {
       "csp": {
         "default-src": ["'self'"],
-        "script-src": ["'self'", "https://cloud.umami.is"],
+        "script-src": [
+          "'self'",
+          "'wasm-unsafe-eval'",
+          "https://cloud.umami.is"
+        ],
         "connect-src": [
           "'self'",
           "ipc://localhost",

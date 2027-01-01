@@ -13,3 +13,6 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "@rslib/core@1.0.6"
   - rsbuild-plugin-dts@1.0.6
+  - trzsz-wasm@0.0.1
+patchedDependencies:
+  trzsz-wasm@0.0.1: patches/trzsz-wasm@0.0.1.patch

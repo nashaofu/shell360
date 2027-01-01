@@ -1192,6 +1192,7 @@ mod tests {
       Arc::new(invoker.clone()) as Arc<dyn jsb_core::JsbHandler>,
       method_specs().iter().map(|spec| spec.name),
     ));
+    invoker.attach_jsb(&jsb);
     jsb.open_channel(CHANNEL.to_string()).expect("open channel");
     (
       directory,
@@ -1584,6 +1585,83 @@ mod tests {
     harness
       .invoker
       .complete_host_call("missing-call-id", r#"{"data":null}"#);
+  }
+
+  #[test]
+  fn picked_files_use_binary_frames_and_clean_up_staging() {
+    let (_directory, harness) = jsb_harness();
+    let request = |method, data| {
+      harness
+        .jsb
+        .receive_text(CHANNEL.into(), request_frame(method, method, data))
+        .expect("receive invoke");
+    };
+    let binaries = || {
+      harness
+        .transport
+        .calls
+        .lock()
+        .unwrap()
+        .iter()
+        .filter_map(|call| match call {
+          TransportCall::Binary { data, .. } => Some(data.clone()),
+          _ => None,
+        })
+        .collect::<Vec<_>>()
+    };
+    let bytes = vec![0, 255, 13, 10, 128];
+    request(
+      "fs.openRead",
+      serde_json::json!({ "path": "content://source" }),
+    );
+    wait_until(|| harness.host_services.calls.lock().unwrap().len() == 1);
+    let (call_id, primitive, params_json) = host_call(&harness.host_services);
+    assert_eq!(primitive, "readScopedFile");
+    let params: serde_json::Value = serde_json::from_str(&params_json).unwrap();
+    let source = params["targetPath"].as_str().unwrap();
+    std::fs::write(source, &bytes).unwrap();
+    harness
+      .invoker
+      .complete_host_call(&call_id, r#"{"data":"sample.bin"}"#);
+    let response: serde_json::Value =
+      serde_json::from_str(&harness.transport.texts()[0].1).unwrap();
+    assert_eq!(
+      response["data"],
+      serde_json::json!({"size": 5, "name": "sample.bin"})
+    );
+    harness.jsb.receive_binary(CHANNEL.into(), vec![0]).unwrap();
+    assert_eq!(binaries(), vec![bytes.clone()]);
+    harness.jsb.close_channel(CHANNEL.into()).unwrap();
+    assert!(!std::path::Path::new(source).exists());
+
+    harness.jsb.open_channel(CHANNEL.into()).unwrap();
+    request("fs.openWrite", serde_json::Value::Null);
+    wait_until(|| harness.transport.texts().len() == 2);
+    harness
+      .jsb
+      .receive_binary(CHANNEL.into(), bytes[..3].to_vec())
+      .unwrap();
+    harness
+      .jsb
+      .receive_binary(CHANNEL.into(), bytes[3..].to_vec())
+      .unwrap();
+    assert_eq!(&binaries()[1..], &[vec![0], vec![0]]);
+    request(
+      "fs.finishWrite",
+      serde_json::json!({ "path": "content://target" }),
+    );
+    wait_until(|| harness.host_services.calls.lock().unwrap().len() == 2);
+    let (call_id, primitive, params_json) = harness.host_services.calls.lock().unwrap()[1].clone();
+    assert_eq!(primitive, "writeScopedFile");
+    let params: serde_json::Value = serde_json::from_str(&params_json).unwrap();
+    let target = params["sourcePath"].as_str().unwrap();
+    assert_eq!(std::fs::read(target).unwrap(), bytes);
+    assert_eq!(params["target"], "content://target");
+    harness
+      .invoker
+      .complete_host_call(&call_id, r#"{"data":null}"#);
+    assert!(!std::path::Path::new(target).exists());
+    assert_eq!(reply_error_code(&harness.transport.texts()[2].1), "");
   }
 
   #[test]

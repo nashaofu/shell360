@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import com.nashaofu.shell360.ffi.HostServices
 import java.io.File
 import org.json.JSONObject
@@ -65,7 +66,7 @@ class PlatformHostServices(
                 openExternal(requireString(params, "url"))
                 null
             }
-            "pickDocuments" -> requireFileBridge().open()
+            "pickDocuments" -> requireFileBridge().open(params.optBoolean("multiple"))
             "saveDocument" -> requireFileBridge().save(
                 params.optString("defaultPath").takeIf(String::isNotBlank) ?: "shell360.json",
             )
@@ -82,10 +83,7 @@ class PlatformHostServices(
                 backToBackground()
                 null
             }
-            "readScopedFile" -> {
-                readScopedFile(params)
-                null
-            }
+            "readScopedFile" -> readScopedFile(params)
             "writeScopedFile" -> {
                 writeScopedFile(params)
                 null
@@ -174,7 +172,7 @@ class PlatformHostServices(
             )
     }
 
-    private fun readScopedFile(params: JSONObject) {
+    private fun readScopedFile(params: JSONObject): String? {
         val source = requireContentUri(requireString(params, "source"))
         val target = requireStagingFile(requireString(params, "targetPath"))
         context.contentResolver.openInputStream(source)?.use { input ->
@@ -183,6 +181,17 @@ class PlatformHostServices(
             "BRIDGE_IO_ERROR",
             "The selected upload file could not be read.",
         )
+        return runCatching {
+            context.contentResolver.query(
+                source,
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+        }.getOrNull()
     }
 
     private fun writeScopedFile(params: JSONObject) {

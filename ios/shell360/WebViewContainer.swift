@@ -167,8 +167,11 @@ struct WebViewContainer: UIViewRepresentable {
                 if save {
                     let requestedName = (params as? [String: Any])?["defaultPath"] as? String
                     let filename = requestedName.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "shell360-export"
-                    let sourceURL = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
+                    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+                    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+                    let sourceURL = folder.appendingPathComponent(filename)
                     guard FileManager.default.createFile(atPath: sourceURL.path, contents: Data()) else {
+                        try? FileManager.default.removeItem(at: folder)
                         throw NativeBridgeError(code: "BRIDGE_FILE_ERROR", message: "Unable to create the export file.")
                     }
                     pickerSourceURL = sourceURL
@@ -192,6 +195,7 @@ struct WebViewContainer: UIViewRepresentable {
                     pickerContinuation = continuation
                     guard let presenter = webView?.window?.rootViewController else {
                         pickerContinuation = nil
+                        removePickerSource()
                         continuation.resume(returning: nil)
                         return
                     }
@@ -214,17 +218,18 @@ struct WebViewContainer: UIViewRepresentable {
                 : urls.first?.absoluteString
             pickerContinuation?.resume(returning: result)
             pickerContinuation = nil
-            if let sourceURL = pickerSourceURL {
-                try? FileManager.default.removeItem(at: sourceURL)
-                pickerSourceURL = nil
-            }
+            removePickerSource()
         }
 
         func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
             pickerContinuation?.resume(returning: nil)
             pickerContinuation = nil
+            removePickerSource()
+        }
+
+        private func removePickerSource() {
             if let sourceURL = pickerSourceURL {
-                try? FileManager.default.removeItem(at: sourceURL)
+                try? FileManager.default.removeItem(at: sourceURL.deletingLastPathComponent())
                 pickerSourceURL = nil
             }
         }

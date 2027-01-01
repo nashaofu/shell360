@@ -1,10 +1,10 @@
 use std::{
   collections::HashMap,
-  sync::{Arc, Mutex},
+  sync::{Arc, Mutex, OnceLock, Weak},
 };
 
 use jsb_core::{
-  JsbChannelContext, JsbErrorPayload, JsbHandler, JsbHandlerError, JsbInvokeCompletion,
+  Jsb, JsbChannelContext, JsbErrorPayload, JsbHandler, JsbHandlerError, JsbInvokeCompletion,
   JsbInvokeContext, JsbInvokeRequest,
 };
 use tokio::sync::Mutex as AsyncMutex;
@@ -15,6 +15,7 @@ use crate::{
   events::RuntimeHostServices,
   host_call::{HostCall, HostCallKind, HostCallOutcome, HostCallResult, validate_external_url},
   methods::host_primitive,
+  picked_file::{PickedFile, StagedFile, picked_file_path},
   runtime::Shell360Runtime,
 };
 
@@ -39,6 +40,8 @@ pub struct RuntimeInvoker {
   /// the Tokio worker pool. Different shells run in parallel.
   shell_locks: Arc<Mutex<ShellLocks>>,
   host_calls: Arc<Mutex<HashMap<String, HostCall>>>,
+  picked_files: Arc<Mutex<HashMap<String, PickedFile>>>,
+  jsb: Arc<OnceLock<Weak<Jsb>>>,
 }
 
 impl RuntimeInvoker {
@@ -51,7 +54,13 @@ impl RuntimeInvoker {
       shell_channels: Arc::new(Mutex::new(HashMap::new())),
       shell_locks: Arc::new(Mutex::new(HashMap::new())),
       host_calls: Arc::new(Mutex::new(HashMap::new())),
+      picked_files: Arc::new(Mutex::new(HashMap::new())),
+      jsb: Arc::new(OnceLock::new()),
     }
+  }
+
+  pub fn attach_jsb(&self, jsb: &Arc<Jsb>) {
+    self.jsb.get_or_init(|| Arc::downgrade(jsb));
   }
 
   /// Look up the JSB data channel bound to `(client_id, ssh_shell_id)` by a
@@ -115,11 +124,31 @@ impl RuntimeInvoker {
     };
     let HostCall {
       client_id,
+      channel_id,
       completion,
       kind,
-      ..
     } = call;
     match (kind, outcome) {
+      (HostCallKind::ReadPicked(staged), outcome) => {
+        let mut files = self.picked_files.lock().expect("lock picked files");
+        let Some(entry) = files.get_mut(&channel_id) else {
+          return;
+        };
+        let result = match outcome {
+          HostCallOutcome::Success(name) => PickedFile::read(staged)
+            .map(|(file, size)| {
+              *entry = file;
+              serde_json::json!({ "name": name, "size": size }).to_string()
+            })
+            .map_err(picked_file_error),
+          HostCallOutcome::Error(error) => Err(error),
+        };
+        drop(files);
+        match result {
+          Ok(result) => completion.resolve(result),
+          Err(error) => completion.reject(error),
+        }
+      }
       (
         HostCallKind::Upload {
           method,
@@ -154,6 +183,11 @@ impl RuntimeInvoker {
         match kind {
           HostCallKind::Download { result_json, .. } => completion.resolve(result_json),
           HostCallKind::Primitive => completion.resolve(data.to_string()),
+          HostCallKind::WritePicked(staged) => {
+            drop(staged);
+            completion.resolve("null".into());
+          }
+          HostCallKind::ReadPicked(_) => unreachable!("picked file open is handled above"),
           HostCallKind::Upload { .. } => unreachable!("upload success is handled above"),
         }
       }
@@ -199,6 +233,89 @@ impl RuntimeInvoker {
       )
     })?;
     Ok(directory.join(call_id).to_string_lossy().into_owned())
+  }
+
+  fn begin_picked_read(
+    &self,
+    context: &JsbInvokeContext,
+    params_json: &str,
+    completion: Arc<dyn JsbInvokeCompletion>,
+  ) -> Result<(), JsbErrorPayload> {
+    let source = picked_file_path(params_json)?;
+    let call_id = Uuid::new_v4().to_string();
+    let target = self.staging_path(&call_id)?;
+    let files = self.picked_files.lock().expect("lock picked files");
+    if !files.contains_key(&context.channel_id) {
+      return Ok(());
+    }
+    let params = serde_json::json!({ "source": source, "targetPath": target }).to_string();
+    self.register_host_call(
+      call_id.clone(),
+      context,
+      completion,
+      HostCallKind::ReadPicked(StagedFile(target)),
+    );
+    drop(files);
+    self
+      .host_services
+      .host_call(call_id, "readScopedFile".into(), params);
+    Ok(())
+  }
+
+  fn reserve_picked_file(&self, context: &JsbInvokeContext) -> Result<(), JsbErrorPayload> {
+    let mut files = self.picked_files.lock().expect("lock picked files");
+    match files.entry(context.channel_id.clone()) {
+      std::collections::hash_map::Entry::Vacant(entry) => {
+        entry.insert(PickedFile::Opening);
+        Ok(())
+      }
+      std::collections::hash_map::Entry::Occupied(_) => Err(JsbErrorPayload::new(
+        "BRIDGE_INVALID_REQUEST",
+        "A file is already open on this channel.",
+      )),
+    }
+  }
+
+  fn begin_picked_write(&self, context: &JsbInvokeContext) -> Result<(), JsbErrorPayload> {
+    let mut files = self.picked_files.lock().expect("lock picked files");
+    if let Some(entry) = files.get_mut(&context.channel_id) {
+      let path = self.staging_path(&Uuid::new_v4().to_string())?;
+      *entry = PickedFile::write(StagedFile(path)).map_err(picked_file_error)?;
+    }
+    Ok(())
+  }
+
+  fn finish_picked_write(
+    &self,
+    context: &JsbInvokeContext,
+    params_json: &str,
+    completion: Arc<dyn JsbInvokeCompletion>,
+  ) -> Result<(), JsbErrorPayload> {
+    let target = picked_file_path(params_json)?;
+    let Some(PickedFile::Writing(file, staged)) = self
+      .picked_files
+      .lock()
+      .expect("lock picked files")
+      .remove(&context.channel_id)
+    else {
+      return Err(JsbErrorPayload::new(
+        "BRIDGE_INVALID_REQUEST",
+        "No writable file is open on this channel.",
+      ));
+    };
+    drop(file);
+    let call_id = Uuid::new_v4().to_string();
+    let params = serde_json::json!({ "sourcePath": staged.0, "target": target }).to_string();
+    self.register_host_call(
+      call_id.clone(),
+      context,
+      completion,
+      HostCallKind::WritePicked(staged),
+    );
+    self
+      .host_services
+      .host_call(call_id, "writeScopedFile".into(), params);
+    Ok(())
   }
 
   async fn begin_upload(
@@ -324,6 +441,13 @@ impl RuntimeInvoker {
       .expect("lock host calls")
       .retain(|_, call| {
         if predicate(call) {
+          // The host may still be copying into this path. Its completion owns cleanup.
+          if matches!(
+            call.kind,
+            HostCallKind::ReadPicked(_) | HostCallKind::WritePicked(_)
+          ) {
+            return true;
+          }
           if let Some(path) = call.kind.staging_path() {
             staging_paths.push(path.to_string());
           }
@@ -349,6 +473,19 @@ impl RuntimeInvoker {
       ..
     } = request;
     match method.as_str() {
+      "fs.openRead" | "fs.openWrite" | "fs.finishWrite" => {
+        let result = match method.as_str() {
+          "fs.openRead" => self.begin_picked_read(&context, &params_json, Arc::clone(&completion)),
+          "fs.openWrite" => self
+            .begin_picked_write(&context)
+            .map(|()| completion.resolve("null".into())),
+          _ => self.finish_picked_write(&context, &params_json, Arc::clone(&completion)),
+        };
+        if let Err(error) = result {
+          completion.reject(error);
+        }
+        return;
+      }
       "ssh.sftp.uploadFile" => {
         self
           .begin_upload(&context, &method, &params_json, completion)
@@ -451,6 +588,12 @@ impl JsbHandler for RuntimeInvoker {
     request: JsbInvokeRequest,
     completion: Arc<dyn JsbInvokeCompletion>,
   ) {
+    if matches!(request.method.as_str(), "fs.openRead" | "fs.openWrite")
+      && let Err(error) = self.reserve_picked_file(&context)
+    {
+      completion.reject(error);
+      return;
+    }
     // Business invokes run on the shared Tokio runtime; the platform JSB
     // entry thread is freed as soon as we hand the request off. Completion
     // handles are one-shot and `Send + Sync`, so resolving from a worker
@@ -468,6 +611,20 @@ impl JsbHandler for RuntimeInvoker {
     context: JsbChannelContext,
     data: Vec<u8>,
   ) -> Result<(), JsbHandlerError> {
+    let file_response = self
+      .picked_files
+      .lock()
+      .expect("lock picked files")
+      .get_mut(&context.channel_id)
+      .map(|file| file.exchange(&data));
+    if let Some(response) = file_response {
+      let jsb = self.jsb.get().and_then(Weak::upgrade).ok_or_else(|| {
+        JsbHandlerError::new("JSB_CHANNEL_CLOSED", "The file transfer channel is closed.")
+      })?;
+      return jsb
+        .send_binary(context.channel_id, response?)
+        .map_err(|error| JsbHandlerError::new("BRIDGE_IO_ERROR", error.to_string()));
+    }
     let (client_id, shell_id) = {
       let shell_channels = self.shell_channels.lock().expect("lock shell channels");
       shell_channels
@@ -508,6 +665,11 @@ impl JsbHandler for RuntimeInvoker {
 
   fn close_channel(&self, context: JsbChannelContext) {
     self
+      .picked_files
+      .lock()
+      .expect("lock picked files")
+      .remove(&context.channel_id);
+    self
       .shell_channels
       .lock()
       .expect("lock shell channels")
@@ -525,6 +687,7 @@ impl JsbHandler for RuntimeInvoker {
   }
 
   fn release_client(&self, client_id: String) {
+    self.picked_files.lock().expect("lock picked files").clear();
     self
       .shell_channels
       .lock()
@@ -541,6 +704,10 @@ impl JsbHandler for RuntimeInvoker {
       this.runtime.release_client_async(&client_id).await;
     }));
   }
+}
+
+fn picked_file_error(error: std::io::Error) -> JsbErrorPayload {
+  JsbErrorPayload::new("BRIDGE_IO_ERROR", error.to_string())
 }
 
 fn runtime_error_payload(error: &RuntimeError) -> JsbErrorPayload {

@@ -1,13 +1,17 @@
 package com.nashaofu.shell360.bridge
 
+import android.app.Activity
+import android.content.Intent
 import android.net.Uri
+import android.webkit.MimeTypeMap
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.atomic.AtomicReference
+import org.json.JSONArray
 
 class AndroidFileBridge(private val activity: ComponentActivity) {
-    private val pendingOpen = AtomicReference<CompletableFuture<String?>?>()
+    private val pendingOpen = AtomicReference<CompletableFuture<Any?>?>()
     private val pendingSave = AtomicReference<CompletableFuture<String?>?>()
 
     private val openDocument = activity.registerForActivityResult(
@@ -15,21 +19,32 @@ class AndroidFileBridge(private val activity: ComponentActivity) {
     ) { uri ->
         pendingOpen.getAndSet(null)?.complete(uri?.also(::persistReadPermission)?.toString())
     }
+    private val openDocuments = activity.registerForActivityResult(
+        ActivityResultContracts.OpenMultipleDocuments(),
+    ) { uris ->
+        val paths = uris.map { it.also(::persistReadPermission).toString() }
+        pendingOpen.getAndSet(null)?.complete(if (paths.isEmpty()) null else JSONArray(paths))
+    }
 
     private val createDocument = activity.registerForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json"),
-    ) { uri ->
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        val uri = result.data?.data?.takeIf { result.resultCode == Activity.RESULT_OK }
         pendingSave.getAndSet(null)?.complete(uri?.also(::persistWritePermission)?.toString())
     }
 
-    fun open(): String? {
-        val future = CompletableFuture<String?>()
+    fun open(multiple: Boolean): Any? {
+        val future = CompletableFuture<Any?>()
         if (!pendingOpen.compareAndSet(null, future)) {
             throw NativeBridgeException("BRIDGE_BUSY", "A file picker is already open.")
         }
         activity.runOnUiThread {
             try {
-                openDocument.launch(arrayOf("*/*"))
+                if (multiple) {
+                    openDocuments.launch(arrayOf("*/*"))
+                } else {
+                    openDocument.launch(arrayOf("*/*"))
+                }
             } catch (error: Exception) {
                 pendingOpen.getAndSet(null)?.completeExceptionally(error)
             }
@@ -44,7 +59,14 @@ class AndroidFileBridge(private val activity: ComponentActivity) {
         }
         activity.runOnUiThread {
             try {
-                createDocument.launch(filename)
+                val extension = filename.substringAfterLast('.', "").lowercase()
+                val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+                    ?: "application/octet-stream"
+                val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType(mimeType)
+                    .putExtra(Intent.EXTRA_TITLE, filename)
+                createDocument.launch(intent)
             } catch (error: Exception) {
                 pendingSave.getAndSet(null)?.completeExceptionally(error)
             }

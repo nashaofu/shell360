@@ -59,7 +59,10 @@ final class IosWebAssetsSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked 
     }
 
     private static func contentType(for url: URL) -> String {
-        UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+        if url.pathExtension == "wasm" {
+            return "application/wasm"
+        }
+        return UTType(filenameExtension: url.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
     }
 
     private func respond(

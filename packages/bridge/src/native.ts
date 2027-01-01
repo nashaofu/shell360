@@ -10,6 +10,7 @@ import type {
 } from "./backend";
 import { setBridgeBackend } from "./backend";
 import type { JsbMethod } from "./jsb-methods";
+import { readPickedFile, writePickedFile } from "./native-picked-file";
 import type { SSHSessionOpts, SSHSftpOpts, SSHShellOpts } from "./ssh";
 import type { Store } from "./store";
 
@@ -416,6 +417,8 @@ export function createNativeBackend(transport: NativeJsb): BridgeBackend {
       destroyDialogPath: async () => {},
     },
     fs: {
+      readPickedFile,
+      writePickedFile,
       readTextFile: (path, opts) =>
         transport.invoke("fs.readTextFile", { path, ...opts }),
       writeTextFile: (path, contents, opts) =>
